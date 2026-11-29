@@ -17,6 +17,7 @@
 #include <string>
 #include <vector>
 #include <fstream>
+#include <utility>
 
 // ===================== T02 - Structs (Hoang) =====================
 
@@ -339,6 +340,55 @@ bool loadProducts(const std::string& path, std::vector<Product>& products) {
 
 // ===================== T05 - sortProducts, findProduct, binarySearch (Hoang) =====================
 
+// Sorts products by id in ascending order (selection sort).
+void sortProducts(std::vector<Product>& products) {
+    int n = static_cast<int>(products.size());
+
+    for (int start = 0; start < n - 1; ++start) {
+        int smallest = start;
+
+        for (int i = start + 1; i < n; ++i) {
+            if (products[i].id < products[smallest].id) {
+                smallest = i;
+            }
+        }
+
+        std::swap(products[start], products[smallest]);
+    }
+}
+
+// Precondition: products are sorted ascending by id.
+// Returns the index of id in [low, high], or -1 if not found.
+int binarySearch(const std::vector<Product>& products, const std::string& id, int low, int high) {
+    if (low > high) {
+        return -1;      // Base case: not found.
+    }
+
+    int mid = low + (high - low) / 2;
+
+    if (products[mid].id == id) {
+        return mid;     // Base case: found.
+    }
+
+    int result;
+
+    if (products[mid].id < id) {
+        result = binarySearch(products, id, mid + 1, high);
+    }
+    else {
+        result = binarySearch(products, id, low, mid - 1);
+    }
+
+    return result;
+}
+
+// Returns the index of id in the sorted products, or -1 if not found.
+int findProduct(const std::vector<Product>& products, const std::string& id) {
+    int high = static_cast<int>(products.size()) - 1;
+    int result = binarySearch(products, id, 0, high);
+
+    return result;
+}
 // ===================== T06 - loadStock (Tram) =====================
 
 // ===================== T07 - printStoreTable, Summary (Thong) =====================
