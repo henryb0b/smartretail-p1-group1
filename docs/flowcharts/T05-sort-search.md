@@ -8,9 +8,9 @@ Output: none; `products` is sorted ascending by `id` (selection sort).
 Pseudocode:
 
     n = products.size()
-    FOR start = 0 TO n - 2
+        FOR start = 0 WHILE start < n - 1, ++start
         smallest = start
-        FOR i = start + 1 TO n - 1
+        FOR i = start + 1 WHILE i < n, ++i
             IF products[i].id < products[smallest].id THEN smallest = i
         swap products[start] and products[smallest]
 

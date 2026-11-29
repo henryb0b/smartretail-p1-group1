@@ -389,6 +389,7 @@ int findProduct(const std::vector<Product>& products, const std::string& id) {
 
     return result;
 }
+
 // ===================== T06 - loadStock (Tram) =====================
 
 // ===================== T07 - printStoreTable, Summary (Thong) =====================
