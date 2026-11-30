@@ -74,7 +74,7 @@ Do not commit directly to `main`.
 | T03 | Stock classification (core) | Core function stockLevel, statusName | Thong (vthonq) | Hoang (henryb0b) | yes | #3 |
 | T04 | Read products.csv | splitLine, isInteger, loadProducts | Tram (thaotram72) | Thong (vthonq) | yes | #5, #8 (fix) |
 | T05 | Sort catalogue + recursive binary search | sortProducts, findProduct, binarySearch | Hoang (henryb0b) | Tram (thaotram72) | yes | #9 |
-| T06 | Read inventory.csv | loadStock | Tram (thaotram72) | Hoang (henryb0b) | yes | |
+| T06 | Read inventory.csv | loadStock | Tram (thaotram72) | Hoang (henryb0b) | yes | #10 |
 | T07 | Store table + summary | printStoreTable, countByLevel | Thong (vthonq) | Tram (thaotram72) | yes | |
 | T08 | Category statistics | addCategory, printCategories | Thong (vthonq) | Hoang (henryb0b) | yes | |
 | T09 | Build and sort alerts | buildAlerts, sortAlerts, comesBefore | Tram (thaotram72) | Thong (vthonq) | yes | |
