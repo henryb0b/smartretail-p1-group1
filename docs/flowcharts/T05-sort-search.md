@@ -7,8 +7,8 @@ Output: none; `products` is sorted ascending by `id` (selection sort).
 
 Pseudocode:
 
-    n = products.size()
-        FOR start = 0 WHILE start < n - 1, ++start
+    n = static_cast<int>(products.size())
+    FOR start = 0 WHILE start < n - 1, ++start
         smallest = start
         FOR i = start + 1 WHILE i < n, ++i
             IF products[i].id < products[smallest].id THEN smallest = i
@@ -25,7 +25,7 @@ Pseudocode:
 
     IF low > high THEN RETURN -1                  // base case: not found
     mid = low + (high - low) / 2
-    IF products[mid].id = id THEN RETURN mid      // base case: found
+    IF products[mid].id == id THEN RETURN mid     // base case: found
     IF products[mid].id < id THEN
         result = binarySearch(products, id, mid + 1, high)   // right half
     ELSE
@@ -41,7 +41,7 @@ Output: the index of `id` in `products`, or `-1` if it is not found.
 
 Pseudocode:
 
-    high = products.size() - 1
+    high = static_cast<int>(products.size()) - 1
     result = binarySearch(products, id, 0, high)
     RETURN result
 
