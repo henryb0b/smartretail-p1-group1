@@ -391,7 +391,144 @@ int findProduct(const std::vector<Product>& products, const std::string& id) {
 }
 
 // ===================== T06 - loadStock (Tram) =====================
+// Remove leading/trailing whitespace and '\r' characters from a CSV field
+std::string trimField(const std::string& text) {
+    std::size_t start = 0;
+    while (start < text.size() &&
+           (text[start] == ' ' || text[start] == '\t' || text[start] == '\r' || text[start] == '\n')) {
+        ++start;
+    }
+    if (start == text.size()) {
+        return "";
+    }
 
+    std::size_t end = text.size() - 1;
+    while (end > start &&
+           (text[end] == ' ' || text[end] == '\t' || text[end] == '\r' || text[end] == '\n')) {
+        --end;
+    }
+    return text.substr(start, end - start + 1);
+}
+
+// Split a CSV line into columns separated by commas
+std::vector<std::string> splitCsvLine(const std::string& line) {
+    std::vector<std::string> cols;
+    std::size_t start = 0;
+    while (true) {
+        std::size_t commaPos = line.find(',', start);
+        if (commaPos == std::string::npos) {
+            cols.push_back(line.substr(start));
+            break;
+        }
+        cols.push_back(line.substr(start, commaPos - start));
+        start = commaPos + 1;
+    }
+    return cols;
+}
+
+// Validate that text represents a non-negative integer (>= 0) and convert to int
+bool parseNonNegativeInt(const std::string& text, int& outValue) {
+    if (text.empty()) {
+        return false;
+    }
+
+    long long value = 0;
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        char ch = text[i];
+        if (ch < '0' || ch > '9') {
+            return false;
+        }
+        value = value * 10 + (ch - '0');
+        if (value > 2147483647LL) {
+            return false;
+        }
+    }
+
+    outValue = static_cast<int>(value);
+    return true;
+}
+
+// Linear search for an existing (storeId, productId) key in stockList
+int findStockItem(const std::vector<StockItem>& stockList,
+                  const std::string& storeId,
+                  const std::string& productId) {
+    for (std::size_t i = 0; i < stockList.size(); ++i) {
+        if (stockList[i].storeId == storeId && stockList[i].productId == productId) {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
+}
+
+// Load inventory records for all stores from inventory.csv into stockList
+bool loadStock(const std::string& path,
+               const std::vector<Product>& products,
+               std::vector<StockItem>& stockList) {
+    std::ifstream file(path);
+    if (!file) {
+        std::cerr << "Error: Cannot open file " << path << '\n';
+        return false;
+    }
+
+    stockList.clear();
+    std::string line;
+    int lineNum = 1;
+
+    // Skip the header row (store_id,product_id,stock)
+    if (!std::getline(file, line)) {
+        file.close();
+        return true;
+    }
+
+    while (std::getline(file, line)) {
+        ++lineNum;
+
+        if (trimField(line).empty()) {
+            continue;
+        }
+
+        std::vector<std::string> cols = splitCsvLine(line);
+        if (cols.size() != 3) {
+            std::cerr << "Warning: inventory.csv line " << lineNum
+                      << ": expected 3 columns, got " << cols.size() << '\n';
+            continue;
+        }
+
+        std::string storeId = trimField(cols[0]);
+        std::string productId = trimField(cols[1]);
+        std::string stockStr = trimField(cols[2]);
+
+        if (storeId.empty() || productId.empty()) {
+            std::cerr << "Warning: inventory.csv line " << lineNum
+                      << ": empty store_id or product_id\n";
+            continue;
+        }
+
+        int stock = 0;
+        if (!parseNonNegativeInt(stockStr, stock)) {
+            std::cerr << "Warning: inventory.csv line " << lineNum
+                      << ": invalid or negative stock '" << stockStr << "'\n";
+            continue;
+        }
+
+        if (findProduct(products, productId) == -1) {
+            std::cerr << "Warning: inventory.csv line " << lineNum
+                      << ": product_id '" << productId << "' not found in products.csv\n";
+            continue;
+        }
+
+        // Keep the first occurrence when a duplicate (storeId, productId) key appears
+        if (findStockItem(stockList, storeId, productId) != -1) {
+            continue;
+        }
+
+        StockItem item{storeId, productId, stock};
+        stockList.push_back(item);
+    }
+
+    file.close();
+    return true;
+}
 // ===================== T07 - printStoreTable, Summary (Thong) =====================
 
 // ===================== T08 - addCategory, printCategories (Thong) =====================
