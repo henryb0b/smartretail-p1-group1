@@ -31,7 +31,7 @@ FUNCTION loadStock(path, products, stockList)
 
         SET cols = splitLine(cleanLine)
         IF cols.size() != 3 THEN
-            PRINT "Warning (line " + lineNum + "): expected 3 columns. Row skipped." TO cerr
+            PRINT "Warning (line " + lineNum + "): expected 3 columns, got " + cols.size() + ". Row skipped." TO cerr
             CONTINUE
         END IF
 
@@ -44,14 +44,8 @@ FUNCTION loadStock(path, products, stockList)
             CONTINUE
         END IF
 
-        IF NOT isInteger(stockStr) THEN
+        IF NOT parseStock(stockStr, stockVal) THEN
             PRINT "Warning (line " + lineNum + "): invalid stock '" + stockStr + "'. Row skipped." TO cerr
-            CONTINUE
-        END IF
-
-        SET stockVal = parseIntValue(stockStr)
-        IF stockVal < 0 THEN
-            PRINT "Warning (line " + lineNum + "): negative stock '" + stockStr + "'. Row skipped." TO cerr
             CONTINUE
         END IF
 

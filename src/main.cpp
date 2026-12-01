@@ -392,7 +392,6 @@ int findProduct(const std::vector<Product>& products, const std::string& id) {
 
 // ===================== T06 - loadStock (Tram) =====================
 
-// Precondition: products must be sorted by id ascending (findProduct uses binary search)
 bool isSkippableChar(char ch) {
     return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n';
 }
@@ -415,23 +414,23 @@ std::string trimField(const std::string& text) {
     return text.substr(start, static_cast<std::size_t>(end - start + 1));
 }
 
-// Convert a validated integer string to int
-int parseIntValue(const std::string& text) {
-    int sign = 1;
-    int idx = 0;
-    int n = static_cast<int>(text.size());
-    if (idx < n && (text[idx] == '+' || text[idx] == '-')) {
-        if (text[idx] == '-') {
-            sign = -1;
-        }
-        ++idx;
+// Validate non-negative integer using T04's isInteger and check int overflow
+bool parseStock(const std::string& text, int& outValue) {
+    if (!isInteger(text)) {
+        return false;
     }
 
     long long value = 0;
-    for (int i = idx; i < n; ++i) {
+    int n = static_cast<int>(text.size());
+    for (int i = 0; i < n; ++i) {
         value = value * 10 + (text[i] - '0');
+        if (value > 2147483647LL) {
+            return false;
+        }
     }
-    return static_cast<int>(sign * value);
+
+    outValue = static_cast<int>(value);
+    return true;
 }
 
 // Linear search for an existing (storeId, productId) key in stockList
@@ -448,6 +447,7 @@ int findStockItem(const std::vector<StockItem>& stockList,
 }
 
 // Load inventory records for all stores from inventory.csv into stockList
+// Precondition: products must be sorted by id ascending (findProduct uses binary search)
 bool loadStock(const std::string& path,
                const std::vector<Product>& products,
                std::vector<StockItem>& stockList) {
@@ -477,7 +477,8 @@ bool loadStock(const std::string& path,
 
         std::vector<std::string> cols = splitLine(cleanLine);
         if (static_cast<int>(cols.size()) != 3) {
-            std::cerr << "Warning (line " << lineNum << "): expected 3 columns. Row skipped.\n";
+            std::cerr << "Warning (line " << lineNum << "): expected 3 columns, got "
+                      << cols.size() << ". Row skipped.\n";
             continue;
         }
 
@@ -491,15 +492,9 @@ bool loadStock(const std::string& path,
             continue;
         }
 
-        if (!isInteger(stockStr)) {
+        int stockVal = 0;
+        if (!parseStock(stockStr, stockVal)) {
             std::cerr << "Warning (line " << lineNum << "): invalid stock '" << stockStr
-                      << "'. Row skipped.\n";
-            continue;
-        }
-
-        int stockVal = parseIntValue(stockStr);
-        if (stockVal < 0) {
-            std::cerr << "Warning (line " << lineNum << "): negative stock '" << stockStr
                       << "'. Row skipped.\n";
             continue;
         }
