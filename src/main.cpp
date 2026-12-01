@@ -554,6 +554,24 @@ int main(int argc, char* argv[]) {
 
         return 1;
     }
+    
+    // M2: read products.csv and inventory.csv into vectors (bad rows are skipped with warnings).
+    std::vector<Product> products;
+
+    if (!loadProducts(opt.dataDir + "/products.csv", products)) {
+        return 1;
+    }
+
+    sortProducts(products);    // findProduct (used by loadStock) needs products sorted by id
+
+    std::vector<StockItem> stockList;
+
+    if (!loadStock(opt.dataDir + "/inventory.csv", products, stockList)) {
+        return 1;
+    }
+
+    std::cout << "Loaded " << products.size() << " products, "
+              << stockList.size() << " stock rows\n";
 
     // Temporary output to check T02; later tasks replace it with the real report.
     std::cout << "Data folder : " << opt.dataDir << '\n';

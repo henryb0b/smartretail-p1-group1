@@ -99,12 +99,12 @@ All team members are responsible for understanding and verifying their own code.
 
 | Milestone | Deadline | Requirements | Status |
 |---|---|---|---|
-| M1 – Team setup | Sat 21/11, 23:59 | Public repo, locked `main`, invitations, Google Sheet, repo skeleton + PR template, task assignment table (core function owner) | In review: T19 |
-| M2 – Struct + flowchart | Thu 03/12, 23:59 | Read CSV files into vectors of structs, skip bad lines with warnings; core function flowchart + pseudocode; draft `docs/architecture.md`; each member ≥ 1 merged code PR | Core function flowchart done (T03) |
+| M1 – Team setup | Sat 21/11, 23:59 | Public repo, locked `main`, invitations, Google Sheet, repo skeleton + PR template, task assignment table (core function owner) | Done |
+| M2 – Struct + flowchart | Thu 03/12, 23:59 | Read CSV files into vectors of structs, skip bad lines with warnings; core function flowchart + pseudocode; draft `docs/architecture.md`; each member ≥ 1 merged code PR | CSV loading done (T04, T05, T06, main); core flowchart done (T03); architecture draft in progress |
 | M3 – Sample correct | Sun 06/12, 23:59 | `data/sample` matches expected output (TC01); `tests/test_cases.md` TC01–TC07 with Expected; each member ≥ 2 merged code PRs | Not started |
 | FINAL – Tag `final` | Wed 09/12, 23:59 | Tag `final` on `main`; all 4 products; Actual column filled; `docs/slides.pdf` | Not started |
 | REPORT – Presentation & cross viva | TBA (in class) | 5–10 min presentation + demo on `data/full`; cross viva | – |
 
-- Done: T01 (#1), T02 (#2), T03 (#3)
-- In review: T19
-- Next (M2): T04, T05, T06, draft `docs/architecture.md`
+- Done: T01 (#1), T02 (#2), T03 (#3), T19 (#4), T04 (#5, #8), T05 (#9), T06 (#10)
+- In review: main loads CSV files (this PR)
+- Next (M2): T15 draft `docs/architecture.md`
