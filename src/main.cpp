@@ -392,6 +392,134 @@ int findProduct(const std::vector<Product>& products, const std::string& id) {
 
 // ===================== T06 - loadStock (Tram) =====================
 
+bool isSkippableChar(char ch) {
+    return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n';
+}
+
+// Remove leading/trailing whitespace and '\r' characters from a CSV field
+std::string trimField(const std::string& text) {
+    int n = static_cast<int>(text.size());
+    int start = 0;
+    while (start < n && isSkippableChar(text[start])) {
+        ++start;
+    }
+    if (start == n) {
+        return "";
+    }
+
+    int end = n - 1;
+    while (end > start && isSkippableChar(text[end])) {
+        --end;
+    }
+    return text.substr(start, static_cast<std::size_t>(end - start + 1));
+}
+
+// Validate non-negative integer using T04's isInteger and check int overflow
+bool parseStock(const std::string& text, int& outValue) {
+    if (!isInteger(text)) {
+        return false;
+    }
+
+    long long value = 0;
+    int n = static_cast<int>(text.size());
+    for (int i = 0; i < n; ++i) {
+        value = value * 10 + (text[i] - '0');
+        if (value > 2147483647LL) {
+            return false;
+        }
+    }
+
+    outValue = static_cast<int>(value);
+    return true;
+}
+
+// Linear search for an existing (storeId, productId) key in stockList
+int findStockItem(const std::vector<StockItem>& stockList,
+                  const std::string& storeId,
+                  const std::string& productId) {
+    int n = static_cast<int>(stockList.size());
+    for (int i = 0; i < n; ++i) {
+        if (stockList[i].storeId == storeId && stockList[i].productId == productId) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Load inventory records for all stores from inventory.csv into stockList
+// Precondition: products must be sorted by id ascending (findProduct uses binary search)
+bool loadStock(const std::string& path,
+               const std::vector<Product>& products,
+               std::vector<StockItem>& stockList) {
+    std::ifstream file(path);
+    if (!file) {
+        std::cerr << "Error: cannot open file " << path << '\n';
+        return false;
+    }
+
+    stockList.clear();
+    std::string line;
+    int lineNum = 1;
+
+    // Skip the header row (store_id,product_id,stock)
+    if (!std::getline(file, line)) {
+        file.close();
+        return true;
+    }
+
+    while (std::getline(file, line)) {
+        ++lineNum;
+
+        std::string cleanLine = trimField(line);
+        if (cleanLine.empty()) {
+            continue;
+        }
+
+        std::vector<std::string> cols = splitLine(cleanLine);
+        if (static_cast<int>(cols.size()) != 3) {
+            std::cerr << "Warning (line " << lineNum << "): expected 3 columns, got "
+                      << cols.size() << ". Row skipped.\n";
+            continue;
+        }
+
+        std::string storeId = trimField(cols[0]);
+        std::string productId = trimField(cols[1]);
+        std::string stockStr = trimField(cols[2]);
+
+        if (storeId.empty() || productId.empty()) {
+            std::cerr << "Warning (line " << lineNum
+                      << "): empty store_id or product_id. Row skipped.\n";
+            continue;
+        }
+
+        int stockVal = 0;
+        if (!parseStock(stockStr, stockVal)) {
+            std::cerr << "Warning (line " << lineNum << "): invalid stock '" << stockStr
+                      << "'. Row skipped.\n";
+            continue;
+        }
+
+        if (findProduct(products, productId) == -1) {
+            std::cerr << "Warning (line " << lineNum << "): product_id '" << productId
+                      << "' not found in products.csv. Row skipped.\n";
+            continue;
+        }
+
+        // Keep the first occurrence when a duplicate (storeId, productId) key appears
+        if (findStockItem(stockList, storeId, productId) != -1) {
+            std::cerr << "Warning (line " << lineNum << "): duplicate key (" << storeId
+                      << ", " << productId << "). Row skipped.\n";
+            continue;
+        }
+
+        StockItem item{storeId, productId, stockVal};
+        stockList.push_back(item);
+    }
+
+    file.close();
+    return true;
+}
+
 // ===================== T07 - printStoreTable, Summary (Thong) =====================
 
 // ===================== T08 - addCategory, printCategories (Thong) =====================
