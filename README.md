@@ -53,6 +53,7 @@ SmartRetail P1 (Smart Shelf Monitor) is a C++17 group project that monitors reta
 - `data/edge/` – Edge-case datasets
 - `docs/` – Project documentation
 - `docs/architecture.md` – Program design (flowchart, functions, structs, data, algorithms)
+- `docs/images/` – Main flowchart.
 - `docs/flowcharts/` – Flowcharts
 - `tests/` – Test cases
 - `bin/` – Compiled programs (not committed)
@@ -102,12 +103,12 @@ Do not commit directly to `main`.
 
 | ID | Task | Function / file | Assignee | Reviewer | Flowchart | PR |
 |---|---|---|---|---|---|---|
-| T01 | Repo skeleton | .gitignore, PR template, README | Hoang (henryb0b) | Tram (thaotram72) | not needed | #1 |
-| T02 | main.cpp skeleton, structs, CLI args | Product, StockItem, Alert, CategoryStat, parseArgs, main | Hoang (henryb0b) | Thong (vthonq) | yes | #2 |
-| T03 | Stock classification (core) | Core function stockLevel, statusName | Thong (vthonq) | Hoang (henryb0b) | yes | #3 |
-| T04 | Read products.csv | splitLine, isInteger, loadProducts | Tram (thaotram72) | Thong (vthonq) | yes | #5, #8 (fix) |
-| T05 | Sort catalogue + recursive binary search | sortProducts, findProduct, binarySearch | Hoang (henryb0b) | Tram (thaotram72) | yes | #9 |
-| T06 | Read inventory.csv | loadStock | Tram (thaotram72) | Hoang (henryb0b) | yes | #10 |
+| T01 | Repo skeleton | .gitignore, PR template, README | Hoang (henryb0b) | Tram (thaotram72) | not needed | [#1](https://github.com/henryb0b/smartretail-p1-group1/pull/1) |
+| T02 | main.cpp skeleton, structs, CLI args | Product, StockItem, Alert, CategoryStat, parseArgs, main | Hoang (henryb0b) | Thong (vthonq) | yes | [#2](https://github.com/henryb0b/smartretail-p1-group1/pull/2) |
+| T03 | Stock classification (core) | Core function stockLevel, statusName | Thong (vthonq) | Hoang (henryb0b) | yes | [#3](https://github.com/henryb0b/smartretail-p1-group1/pull/3), [#7](https://github.com/henryb0b/smartretail-p1-group1/pull/7) (fix) |
+| T04 | Read products.csv | splitLine, isInteger, loadProducts | Tram (thaotram72) | Thong (vthonq) | yes | [#5](https://github.com/henryb0b/smartretail-p1-group1/pull/5), [#8](https://github.com/henryb0b/smartretail-p1-group1/pull/8) (fix) |
+| T05 | Sort catalogue + recursive binary search | sortProducts, findProduct, binarySearch | Hoang (henryb0b) | Tram (thaotram72) | yes | [#9](https://github.com/henryb0b/smartretail-p1-group1/pull/9) |
+| T06 | Read inventory.csv | loadStock | Tram (thaotram72) | Hoang (henryb0b) | yes | [#10](https://github.com/henryb0b/smartretail-p1-group1/pull/10) |
 | T07 | Store table + summary | printStoreTable, countByLevel | Thong (vthonq) | Tram (thaotram72) | yes | |
 | T08 | Category statistics | addCategory, printCategories | Thong (vthonq) | Hoang (henryb0b) | yes | |
 | T09 | Build and sort alerts | buildAlerts, sortAlerts, comesBefore | Tram (thaotram72) | Thong (vthonq) | yes | |
@@ -116,15 +117,13 @@ Do not commit directly to `main`.
 | T12 | Chain summary | printChain | Tram (thaotram72) | Hoang (henryb0b) | yes | |
 | T13 | Export alerts | exportAlerts | Hoang (henryb0b) | Thong (vthonq) | yes | |
 | T14 | Extension --compare | compareAlerts | Tram (thaotram72) | Hoang (henryb0b) | yes | |
-| T15 | Architecture + README fixes after M1; `main` loads the CSV files (M2) | docs/architecture.md, README.md, main | Hoang (henryb0b) | Tram (thaotram72) | not needed | |
+| T15 | Architecture + README fixes after M1; `main` loads the CSV files (M2) | docs/architecture.md, README.md, main | Hoang (henryb0b) | Tram (thaotram72) | not needed | [#11](https://github.com/henryb0b/smartretail-p1-group1/pull/11) |
 | T16 | Test cases | tests/test_cases.md, tests/expected/ | Thong (vthonq) | Tram (thaotram72) | not needed | |
 | T17 | Slides | docs/slides.pdf | Tram (thaotram72) | Thong (vthonq) | not needed | |
 | T18 | Final README + tag final | README.md | Hoang (henryb0b) | Thong (vthonq) | not needed | |
-| T19 | M1 coordination: task table, PR template, folders | README.md, .github, tests/, docs/images/ | Hoang (henryb0b) | Tram (thaotram72) | not needed | #4 |
+| T19 | M1 coordination: task table, PR template, folders | README.md, .github, tests/, docs/images/ | Hoang (henryb0b) | Tram (thaotram72) | not needed | 	[#4](https://github.com/henryb0b/smartretail-p1-group1/pull/4) |
 
 ## AI Tools Declaration
-
-AI assistance must be declared in Pull Requests.
 
 AI use is declared in each Pull Request ("AI tools / references") and summarised here. Every member reads, builds and tests the code of their own task and can explain it.
 
@@ -132,12 +131,14 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 |---|---|---|---|
 | T01 | Hoang | ChatGPT | Explained how to create the repo, branch protection, `.gitignore` and the PR template |
 | T02 | Hoang | ChatGPT, Claude | ChatGPT: Git and PR steps. Claude: suggested the structs, `parseArgs` and `main`, the flowchart and the pseudocode |
-| T03 | Thong | Gemini Neon | Read files, flowchart drawing support and write PR. |
-| T04 | Tram | Gemini | Read files; support code and flowcharts; cross-reference flowcharts, pseudocode, and code; write PRs | 
+| T03 | Thong | Gemini Neon | Read files, flowchart drawing support `stocklevel` and write PR. |
+| T04 | Tram | Gemini | Read files; support code in `loadproducts` and flowcharts; cross-reference flowcharts, pseudocode, and code; write PRs | 
 | T05 | Hoang | Claude | Drafted sortProducts, binarySearch, findProduct, and pseudocode |
-| T06 | Tram | Gemini | Read files; support code and flowcharts; cross-reference flowcharts, pseudocode, and code; write PRs | 
+| T06 | Tram | Gemini | Read files; support code and flowcharts in `loadstock`; cross-reference flowcharts, pseudocode, and code; write PRs | 
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
+
+References: P1 brief and submission guide (lecturer), class examples for sessions 2–6 (code style, selection/bubble sort, binary search), draw.io for flowcharts.
 
 ## Project Status
 
