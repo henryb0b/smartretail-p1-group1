@@ -131,10 +131,10 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 |---|---|---|---|
 | T01 | Hoang | ChatGPT | Explained how to create the repo, branch protection, `.gitignore` and the PR template |
 | T02 | Hoang | ChatGPT, Claude | ChatGPT: Git and PR steps. Claude: suggested the structs, `parseArgs` and `main`, the flowchart and the pseudocode |
-| T03 | Thong | Gemini Neon | Read files, flowchart drawing support `stocklevel` and write PR. |
-| T04 | Tram | Gemini | Read files; support code in `loadproducts` and flowcharts; cross-reference flowcharts, pseudocode, and code; write PRs | 
+| T03 | Thong | Gemini | Read files, flowchart drawing support `stockLevel` and write PR. |
+| T04 | Tram | Gemini | Read files; support code in `loadProducts` and flowcharts; cross-reference flowcharts, pseudocode, and code; write PRs | 
 | T05 | Hoang | Claude | Drafted sortProducts, binarySearch, findProduct, and pseudocode |
-| T06 | Tram | Gemini | Read files; support code and flowcharts in `loadstock`; cross-reference flowcharts, pseudocode, and code; write PRs | 
+| T06 | Tram | Gemini | Read files; support code and flowcharts in `loadStock`; cross-reference flowcharts, pseudocode, and code; write PRs | 
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
 
@@ -150,6 +150,5 @@ References: P1 brief and submission guide (lecturer), class examples for session
 | FINAL – Tag `final` | Wed 09/12, 23:59 | Tag `final` on `main`; all 4 products; Actual column filled; `docs/slides.pdf` | Not started |
 | REPORT – Presentation & cross viva | TBA (in class) | 5–10 min presentation + demo on `data/full`; cross viva | – |
 
-- Done: T01 (#1), T02 (#2), T03 (#3, #7 fix), T19 (#4), T04 (#5, #8 fix), T05 (#9), T06 (#10)
-- In review: T15
-- Next (M3): T07–T14, T16
+- Done: T01 (#1), T02 (#2), T03 (#3, #7 fix), T19 (#4), T04 (#5, #8 fix), T05 (#9), T06 (#10), T15 (#11)
+- Next (M3): T07–T14, T16-T18
