@@ -135,6 +135,7 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 | T04 | Tram | Gemini | Read files; support code in `loadProducts` and flowcharts; cross-reference flowcharts, pseudocode, and code; write PRs | 
 | T05 | Hoang | Claude | Drafted sortProducts, binarySearch, findProduct, and pseudocode |
 | T06 | Tram | Gemini | Read files; support code and flowcharts in `loadStock`; cross-reference flowcharts, pseudocode, and code; write PRs | 
+| T07 | Thong | Gemini | Drafted `printStoreTable` and `countByLevel`, verified edge cases, drew flowcharts, and wrote pseudocode/PR |
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
 

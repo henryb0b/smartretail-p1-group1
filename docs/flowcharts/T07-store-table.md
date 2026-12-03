@@ -43,6 +43,9 @@ Pseudocode:
 
         SET hasItem = false
         SET hasUrgent = false
+        SET lowestStock = 0, lowestId = ""
+        SET urgentLevel = 0, urgentStock = 0, urgentId = ""
+        SET i = 0
 
         FOR i = 0 TO stock.size() - 1
             IF stock[i].storeId != storeId THEN
@@ -72,6 +75,10 @@ Pseudocode:
             END IF
         END FOR
 
+        IF NOT hasItem THEN
+            PRINT "No products for store " + storeId
+        END IF
+
         CALL countByLevel(stock, storeId, outCount, critCount, lowCount, availCount)
 
         PRINT "Summary"
@@ -100,6 +107,7 @@ Tests:
 | `data/sample` (`S001`) | `./bin/p1 data/sample S001 P003` | `Out: 1, Crit: 2, Low: 3, Avail: 2`, `Lowest: P003 (0)`, `Most urgent: P003` |
 | `data/full` (`S001`) | `./bin/p1 data/full S001` | Filters only `S001`, prints 40 `S001` rows + summary (`Out: 3, Crit: 5, Low: 6, Avail: 26`, `Lowest: P003 (0)`, `Most urgent: P003`) |
 | `data/full` (`S002`) | `./bin/p1 data/full S002` | Filters only `S002`, prints 40 `S002` rows + summary (`Out: 2, Crit: 9, Low: 3, Avail: 26`, `Lowest: P026 (0)`, `Most urgent: P026`) |
-| `data/edge/empty` | `./bin/p1 data/edge/empty S001` | No crash, all counts `0`, `Lowest stock : none`, `Most urgent : none` |
+| `data/edge/empty` | `./bin/p1 data/edge/empty S001` | No crash, prints `No products for store S001`, all counts `0`, `Lowest stock : none`, `Most urgent : none` |
+| `data/sample` (`S999`) | `./bin/p1 data/sample S999` | No crash, prints `No products for store S999`, all counts `0`, `Lowest stock : none`, `Most urgent : none` |
 | `data/edge/dirty` | `./bin/p1 data/edge/dirty S001` | Skips invalid CSV lines with warnings, prints valid rows + summary without crashing |
 | All `AVAILABLE` store | Unit test (`stock = 12, 8`) | `Out: 0, Crit: 0, Low: 0, Avail: 2`, `Lowest: P001 (8)`, `Most urgent : none` |

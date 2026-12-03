@@ -608,6 +608,10 @@ void printStoreTable(const std::vector<StockItem>& stock,
         }
     }
 
+    if (!hasItem) {
+        std::cout << "No products for store " << storeId << '\n';
+    }
+
     int outCount = 0;
     int critCount = 0;
     int lowCount = 0;
