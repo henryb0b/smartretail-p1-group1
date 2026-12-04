@@ -81,9 +81,9 @@
         SET i = 0
         WHILE i < n
             CALL status = statusName(alerts[i].level)
-            PRINT (i + 1), "[" + status + "]", alerts[i].productId
+            PRINT right-aligned width 2 (i + 1), ". ", left-aligned width 15 "[" + status + "]", left-aligned width 6 alerts[i].productId
             IF alerts[i].stock > 0 THEN
-                PRINT alerts[i].name, "stock", alerts[i].stock
+                PRINT left-aligned width 27 alerts[i].name, " stock ", alerts[i].stock
             ELSE
                 PRINT alerts[i].name
             END IF

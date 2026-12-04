@@ -810,13 +810,13 @@ void printAlerts(const std::vector<Alert>& alerts) {
         std::string status = statusName(alerts[i].level);
         std::string tag = "[" + status + "]";
 
-        std::cout << std::left << std::setw(4) << (std::to_string(i + 1) + ".")
+        std::cout << std::right << std::setw(2) << (i + 1) << ". "
                   << std::left << std::setw(15) << tag
                   << std::left << std::setw(6) << alerts[i].productId;
 
         if (alerts[i].stock > 0) {
-            std::cout << std::left << std::setw(24) << alerts[i].name
-                      << "  stock " << alerts[i].stock << '\n';
+            std::cout << std::left << std::setw(27) << alerts[i].name
+                      << " stock " << alerts[i].stock << '\n';
         } else {
             std::cout << alerts[i].name << '\n';
         }
