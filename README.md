@@ -111,7 +111,7 @@ Do not commit directly to `main`.
 | T06 | Read inventory.csv | loadStock | Tram (thaotram72) | Hoang (henryb0b) | yes | [#10](https://github.com/henryb0b/smartretail-p1-group1/pull/10) |
 | T07 | Store table + summary | printStoreTable, countByLevel | Thong (vthonq) | Tram (thaotram72) | yes | [#12](https://github.com/henryb0b/smartretail-p1-group1/pull/12) |
 | T08 | Category statistics | addCategory, sortCategories, printCategories | Thong (vthonq) | Hoang (henryb0b) | yes | [#14](https://github.com/henryb0b/smartretail-p1-group1/pull/14) |
-| T09 | Build and sort alerts | buildAlerts, sortAlerts, comesBefore | Tram (thaotram72) | Thong (vthonq) | yes | [#15] (https://github.com/henryb0b/smartretail-p1-group1/pull/15) |
+| T09 | Build and sort alerts | buildAlerts, sortAlerts, comesBefore, printAlerts | Tram (thaotram72) | Thong (vthonq) | yes | [#15](https://github.com/henryb0b/smartretail-p1-group1/pull/15) |
 | T10 | In stock at other stores | availableElsewhere | Hoang (henryb0b) | Thong (vthonq) | yes | |
 | T11 | Search one product | searchProduct | Hoang (henryb0b) | Tram (thaotram72) | yes | |
 | T12 | Chain summary | printChain | Tram (thaotram72) | Hoang (henryb0b) | yes | |
@@ -137,6 +137,7 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 | T06 | Tram | Gemini | Read files; support code and flowcharts in `loadStock`; cross-reference flowcharts, pseudocode, and code; write PRs | 
 | T07 | Thong | Gemini | Drafted `printStoreTable` and `countByLevel`, verified edge cases, drew flowcharts, and wrote pseudocode/PR |
 | T08 | Thong | Claude | Drafted `addCategory`, `sortCategories`, `printCategories`; generated the draw.io flowchart and exported the PNG; wrote the pseudocode, test table and PR; cross-checked the category counts on `data/full`; applied the review fixes |
+| T09 | Tram | Gemini, ChatGPT | Gemini: Drafted `comesBefore`, `buildAlerts`, `sortAlerts`, and `printAlerts`, flowcharts, pseudocode, and PR description; ChatGPT: Reviewed the logic |
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
 

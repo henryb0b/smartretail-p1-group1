@@ -1,14 +1,16 @@
-# T09 - Build and sort alerts
+# T09 - Build, sort, and print alerts
 
-- `comesBefore(a, b)`: Input `a`, `b` (`const Alert&`); Output `bool` (`true` if `a` comes before `b` by `level` asc -> `stock` asc -> `productId` asc).
-- `buildAlerts(products, stockList, storeId)`: Input `products` (`const vector<Product>&`), `stockList` (`const vector<StockItem>&`), `storeId` (`const string&`); Output `vector<Alert>` containing all non-AVAILABLE (`level != 0`) products of `storeId`.
-- `sortAlerts(alerts)`: Input/Output `alerts` (`vector<Alert>&`) sorted in place using bubble sort with early exit (`swapped`).
+- `comesBefore(a, b)`: Input two alerts `a`, `b`; Output `true` if `a` comes before `b` by priority `level` ascending -> `stock` ascending -> `productId` ascending.
+- `buildAlerts(products, stockList, storeId)`: Input `products`, `stockList`, `storeId`; Output list of alerts for all non-AVAILABLE (`level != 0`) products in `storeId`.
+- `sortAlerts(alerts)`: Input/Output list `alerts` sorted in place using bubble sort with early exit (`swapped`).
+- `printAlerts(alerts)`: Input `alerts`; Output prints the aligned `ALERTS` section to standard output.
 
 ## Flowcharts
 
-![Flowchart T09 comesBefore](T09-comes-before.png)
-![Flowchart T09 buildAlerts](T09-build-alerts.png)
-![Flowchart T09 sortAlerts](T09-sort-alerts.png)
+![Flowchart T09 comesBefore](T09-comes-before.drawio.png)
+![Flowchart T09 buildAlerts](T09-build-alerts.drawio.png)
+![Flowchart T09 sortAlerts](T09-sort-alerts.drawio.png)
+![Flowchart T09 printAlerts](T09-print-alerts.drawio.png)
 
 ## Pseudocode
 
@@ -27,7 +29,7 @@
 
     // 2. buildAlerts(products, stockList, storeId)
     START buildAlerts(products, stockList, storeId)
-        SET alerts = empty vector<Alert>
+        SET alerts = {}
         SET n = stockList.size()
         SET i = 0
         WHILE i < n
@@ -72,3 +74,20 @@
         END WHILE
     END
 
+    // 4. printAlerts(alerts)
+    START printAlerts(alerts)
+        SET n = alerts.size()
+        PRINT header with n alerts
+        SET i = 0
+        WHILE i < n
+            CALL status = statusName(alerts[i].level)
+            PRINT (i + 1), "[" + status + "]", alerts[i].productId
+            IF alerts[i].stock > 0 THEN
+                PRINT alerts[i].name, "stock", alerts[i].stock
+            ELSE
+                PRINT alerts[i].name
+            END IF
+            SET i = i + 1
+        END WHILE
+    END
+    

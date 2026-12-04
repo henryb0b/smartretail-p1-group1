@@ -801,6 +801,28 @@ void sortAlerts(std::vector<Alert>& alerts) {
     }
 }
 
+// Print the sorted alert list with aligned columns.
+void printAlerts(const std::vector<Alert>& alerts) {
+    int n = static_cast<int>(alerts.size());
+    std::cout << "\nALERTS (highest priority first) - " << n << " alerts\n";
+
+    for (int i = 0; i < n; ++i) {
+        std::string status = statusName(alerts[i].level);
+        std::string tag = "[" + status + "]";
+
+        std::cout << std::left << std::setw(4) << (std::to_string(i + 1) + ".")
+                  << std::left << std::setw(15) << tag
+                  << std::left << std::setw(6) << alerts[i].productId;
+
+        if (alerts[i].stock > 0) {
+            std::cout << std::left << std::setw(24) << alerts[i].name
+                      << " stock " << alerts[i].stock << '\n';
+        } else {
+            std::cout << alerts[i].name << '\n';
+        }
+    }
+}
+
 // ===================== T10 - availableElsewhere (Hoang) =====================
 
 // ===================== T11 - searchProduct (Hoang) =====================
@@ -849,19 +871,10 @@ int main(int argc, char* argv[]) {
     printStoreTable(stockList, opt.storeId);
     printCategories(stockList, products, opt.storeId);
 
-    // M3 report: T09 build and sort alerts
+    // M3 report: T09 build, sort, and print alerts
     std::vector<Alert> alerts = buildAlerts(products, stockList, opt.storeId);
     sortAlerts(alerts);
+    printAlerts(alerts);
 
-    std::cout << "\nALERTS (highest priority first) - " << alerts.size() << " alerts\n";
-    for (int i = 0; i < static_cast<int>(alerts.size()); ++i) {
-        std::cout << (i + 1) << ". [" << statusName(alerts[i].level) << "] "
-                  << alerts[i].productId << " " << alerts[i].name;
-        if (alerts[i].stock > 0) {
-            std::cout << "  stock " << alerts[i].stock;
-        }
-        std::cout << '\n';
-    }
-    
     return 0;
 }
