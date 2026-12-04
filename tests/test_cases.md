@@ -4,7 +4,7 @@
 - **Actual** is copied from a real run of the finished program before the `final` tag, and **Pass/Fail** compares the two.
 - Build first: `g++ -std=c++17 -Wall -Wextra src/main.cpp -o bin/p1`. Run every command from the repository root.
 
-TC01–TC07 are the 7 test types in the submission guide (section 4.1). TC08–TC10 are the other situations in section 7 of the brief.
+TC01–TC07 are the 7 test types in the submission guide (section 4.1). The other situations in section 7 of the brief (duplicate key, unknown product, `--export`) are added before the `final` tag.
 
 | ID | Scenario | Input (command) | Expected | Actual | Pass/Fail |
 |---|---|---|---|---|---|
@@ -15,6 +15,3 @@ TC01–TC07 are the 7 test types in the submission guide (section 4.1). TC08–T
 | TC05 | Empty dataset (brief TC05) | `./bin/p1 data/edge/empty` | No crash, exit code 0; 0 products and 0 stock rows loaded; all Summary counts 0; `Lowest stock : none`; `Most urgent : none`; BY CATEGORY `none`; 0 alerts | | |
 | TC06 | Divide by zero: P1 computes no division, so this tests the "0 items" case instead (a store with no rows) | `./bin/p1 data/full S999` | No crash, exit code 0; table has no rows; all Summary counts 0; `Lowest stock : none`; `Most urgent : none`; BY CATEGORY `none`; 0 alerts | | |
 | TC07 | Project trap: `in stock at` boundary 6 (brief TC02) | `./bin/p1 data/full S002` | P026 (stock 0, OUT OF STOCK) shows `in stock at: S001 (6)`; S003 (stock 1) is not listed | | |
-| TC08 | Duplicate key S001,P004 (brief TC03) | `./bin/p1 data/full S001` | Warning for `inventory.csv` line 124 (`S001,P004,9`), line skipped; P004 keeps stock 5 from line 5 (LOW STOCK) and appears only once in the table and the alerts | | |
-| TC09 | Stock for a product not in the catalogue, S002,P999 (brief TC06) | `./bin/p1 data/full S002` | Warning for `inventory.csv` line 122 (P999 not in `products.csv`), line skipped; P999 is not in the table, the counts or the alerts; program continues | | |
-| TC10 | `--export` to a valid file and to a path that cannot be written (brief TC08) | `./bin/p1 data/full S001 --export alerts.csv` and `./bin/p1 data/full S001 --export nofolder/alerts.csv` | Valid path: `alerts.csv` has the header `store_id,product_id,name,stock,status` and 14 lines (3 OUT + 5 CRITICAL + 6 LOW), in the same order as the ALERTS list. Bad path: an error message on `cerr`, no crash | | |
