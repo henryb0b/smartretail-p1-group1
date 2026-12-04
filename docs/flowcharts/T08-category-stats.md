@@ -18,71 +18,70 @@ Pseudocode:
 
     FUNCTION addCategory(stats, category, isAlert)
         SET found = -1
-        SET n = static_cast<int>(stats.size())
+        SET n = number of items in stats
 
-        FOR i = 0 WHILE i < n, ++i
-            IF stats[i].category == category THEN
+        FOR i = 0 TO n - 1
+            IF stats[i].category = category THEN
                 SET found = i
-                BREAK
+                STOP the loop
             END IF
         END FOR
 
-        IF found == -1 THEN
-            CREATE CategoryStat newStat
-            SET newStat.category = category
-            stats.push_back(newStat)
-            SET found = static_cast<int>(stats.size()) - 1
+        IF found = -1 THEN
+            CREATE newStat with newStat.category = category, products = 0, alerts = 0
+            ADD newStat to the end of stats
+            SET found = position of the last item in stats
         END IF
 
-        INCREMENT stats[found].products
+        INCREASE stats[found].products BY 1
 
         IF isAlert THEN
-            INCREMENT stats[found].alerts
+            INCREASE stats[found].alerts BY 1
         END IF
     END FUNCTION
 
     FUNCTION sortCategories(stats)
-        SET n = static_cast<int>(stats.size())
-        FOR start = 0 WHILE start < n - 1, ++start
+        SET n = number of items in stats
+        FOR start = 0 TO n - 2
             SET smallest = start
-            FOR i = start + 1 WHILE i < n, ++i
+            FOR i = start + 1 TO n - 1
                 IF stats[i].category < stats[smallest].category THEN
                     SET smallest = i
                 END IF
             END FOR
-            std::swap(stats[start], stats[smallest])
+            SWAP stats[start] AND stats[smallest]
         END FOR
     END FUNCTION
 
     FUNCTION printCategories(stock, products, storeId)
-        SET stats = empty vector of CategoryStat
-        SET n = static_cast<int>(stock.size())
+        SET stats = empty list
+        SET n = number of items in stock
 
-        FOR i = 0 WHILE i < n, ++i
+        FOR i = 0 TO n - 1
             IF stock[i].storeId != storeId THEN
-                CONTINUE
+                SKIP to the next i
             END IF
 
             SET index = findProduct(products, stock[i].productId)
-            IF index == -1 THEN
-                CONTINUE
+            IF index = -1 THEN
+                SKIP to the next i
             END IF
 
-            SET isAlert = stockLevel(stock[i].stock) > 0
+            SET isAlert = (stockLevel(stock[i].stock) > 0)
             CALL addCategory(stats, products[index].category, isAlert)
         END FOR
 
         CALL sortCategories(stats)
 
         PRINT "BY CATEGORY"
-        PRINT header ("Category", "Products", "Alerts")
+        PRINT header "Category", "Products", "Alerts"
 
-        SET count = static_cast<int>(stats.size())
-        FOR i = 0 WHILE i < count, ++i
+        SET count = number of items in stats
+        FOR i = 0 TO count - 1
             PRINT stats[i].category, stats[i].products, stats[i].alerts
         END FOR
 
-        IF count == 0 THEN
+        IF count = 0 THEN
             PRINT "none"
         END IF
     END FUNCTION

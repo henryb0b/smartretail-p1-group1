@@ -639,7 +639,7 @@ void printStoreTable(const std::vector<StockItem>& stock,
     }
 }
 
-// ===================== T08 - addCategory, printCategories (Thong) =====================
+// ===================== T08 - addCategory, sortCategories, printCategories (Thong) =====================
 
 // Adds one product to the statistics of its category.
 // The first product of a category creates a new CategoryStat.
