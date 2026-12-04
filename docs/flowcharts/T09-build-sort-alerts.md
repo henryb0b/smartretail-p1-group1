@@ -74,7 +74,7 @@
         END WHILE
     END
 
-       // 4. printAlerts(alerts, stockList)   (in stock at added in T10)
+    // 4. printAlerts(alerts, stockList)   (in stock at added in T10)
     START printAlerts(alerts, stockList)
         SET n = alerts.size()
         PRINT header with n alerts
