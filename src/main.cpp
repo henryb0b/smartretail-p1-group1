@@ -731,6 +731,100 @@ void printCategories(const std::vector<StockItem>& stock,
 
 // ===================== T09 - buildAlerts, sortAlerts (Tram) =====================
 
+// Compare two alerts: priority (level) asc -> stock asc -> productId asc.
+// Returns true if alert 'a' should come before alert 'b'.
+bool comesBefore(const Alert& a, const Alert& b) {
+    bool result = false;
+
+    if (a.level != b.level) {
+        result = (a.level < b.level);
+    } else if (a.stock != b.stock) {
+        result = (a.stock < b.stock);
+    } else {
+        result = (a.productId < b.productId);
+    }
+
+    return result;
+}
+
+// Build the list of alerts (non-AVAILABLE items) for one store.
+// Precondition: products is sorted by id (for findProduct),
+// and stockList has no duplicate (storeId, productId) rows (handled by loadStock).
+std::vector<Alert> buildAlerts(const std::vector<Product>& products,
+                               const std::vector<StockItem>& stockList,
+                               const std::string& storeId) {
+    std::vector<Alert> alerts;
+    int n = static_cast<int>(stockList.size());
+
+    for (int i = 0; i < n; ++i) {
+        if (stockList[i].storeId == storeId) {
+            int level = stockLevel(stockList[i].stock);
+
+            if (level != 0) {
+                int prodIdx = findProduct(products, stockList[i].productId);
+
+                if (prodIdx != -1) {
+                    Alert alert;
+                    alert.storeId = stockList[i].storeId;
+                    alert.productId = stockList[i].productId;
+                    alert.name = products[prodIdx].name;
+                    alert.stock = stockList[i].stock;
+                    alert.level = level;
+                    alerts.push_back(alert);
+                }
+            }
+        }
+    }
+
+    return alerts;
+}
+
+// Sort alerts in place using bubble sort with early exit.
+void sortAlerts(std::vector<Alert>& alerts) {
+    int n = static_cast<int>(alerts.size());
+
+    for (int pass = 0; pass < n - 1; ++pass) {
+        bool swapped = false;
+
+        for (int i = 0; i < n - 1 - pass; ++i) {
+            bool shouldSwap = comesBefore(alerts[i + 1], alerts[i]);
+
+            if (shouldSwap) {
+                std::swap(alerts[i], alerts[i + 1]);
+                swapped = true;
+            }
+        }
+
+        if (!swapped) {
+            break;
+        }
+    }
+}
+
+// Print the sorted alert list with aligned columns.
+void printAlerts(const std::vector<Alert>& alerts) {
+    int n = static_cast<int>(alerts.size());
+    std::cout << "\nALERTS (highest priority first) - " << n << " alerts\n";
+
+    for (int i = 0; i < n; ++i) {
+        std::string status = statusName(alerts[i].level);
+        std::string tag = "[" + status + "]";
+
+        std::cout << std::right << std::setw(2) << (i + 1) << ". "
+                  << std::left << std::setw(15) << tag
+                  << std::left << std::setw(6) << alerts[i].productId;
+
+        if (alerts[i].stock > 0) {
+            std::cout << std::left << std::setw(27) << alerts[i].name
+                      << " stock " << alerts[i].stock << '\n';
+        } else {
+            std::cout << alerts[i].name << '\n';
+        }
+    }
+
+    std::cout << std::right;
+}
+
 // ===================== T10 - availableElsewhere (Hoang) =====================
 
 // ===================== T11 - searchProduct (Hoang) =====================
@@ -778,6 +872,11 @@ int main(int argc, char* argv[]) {
     // M3 report: T07 store table & summary, T08 category statistics (later tasks T09-T14 follow here)
     printStoreTable(stockList, opt.storeId);
     printCategories(stockList, products, opt.storeId);
+
+    // M3 report: T09 build, sort, and print alerts
+    std::vector<Alert> alerts = buildAlerts(products, stockList, opt.storeId);
+    sortAlerts(alerts);
+    printAlerts(alerts);
 
     return 0;
 }
