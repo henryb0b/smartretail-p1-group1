@@ -139,6 +139,7 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 | T08 | Thong | Claude | Drafted `addCategory`, `sortCategories`, `printCategories`; generated the draw.io flowchart and exported the PNG; wrote the pseudocode, test table and PR; cross-checked the category counts on `data/full`; applied the review fixes |
 | T09 | Tram | Gemini, ChatGPT | Gemini: Drafted `comesBefore`, `buildAlerts`, `sortAlerts`, and `printAlerts`, flowcharts, pseudocode, and PR description; ChatGPT: Reviewed the logic |
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
+| T16 | Thong | Claude | Found the boundary, duplicate, invalid and unknown-product lines in `data/full` and `data/edge`; explained each test case (I worked out the Expected values with it); drafted `tests/test_cases.md` and the PR |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
 
 References: P1 brief and submission guide (lecturer), class examples for sessions 2–6 (code style, selection/bubble sort, binary search), draw.io for flowcharts.
