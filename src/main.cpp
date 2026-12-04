@@ -63,7 +63,10 @@ struct Options {
     std::string exportPath;         // empty = do not write a file
     std::string comparePath;        // empty = do not compare
 };
-
+// T10 prototypelerts
+std::string availableElsewhere(const std::vector<StockItem>& stockList,
+                               const std::string& storeId,
+                               const std::string& productId);
 // ===================== T02 - parseArgs (Hoang) =====================
 
 // Reads: <data_folder> [store_id] [product_id] [--export <file>] [--compare <file>]
@@ -801,14 +804,15 @@ void sortAlerts(std::vector<Alert>& alerts) {
     }
 }
 
-// Print the sorted alert list with aligned columns.
-void printAlerts(const std::vector<Alert>& alerts) {
+// T10: each line ends with the other stores that still have the product AVAILABLE.
+void printAlerts(const std::vector<Alert>& alerts, const std::vector<StockItem>& stockList) {
     int n = static_cast<int>(alerts.size());
     std::cout << "\nALERTS (highest priority first) - " << n << " alerts\n";
 
     for (int i = 0; i < n; ++i) {
         std::string status = statusName(alerts[i].level);
         std::string tag = "[" + status + "]";
+        std::string others = availableElsewhere(stockList, alerts[i].storeId, alerts[i].productId);
 
         std::cout << std::right << std::setw(2) << (i + 1) << ". "
                   << std::left << std::setw(15) << tag
@@ -816,16 +820,47 @@ void printAlerts(const std::vector<Alert>& alerts) {
 
         if (alerts[i].stock > 0) {
             std::cout << std::left << std::setw(27) << alerts[i].name
-                      << " stock " << alerts[i].stock << '\n';
+                      << " stock " << alerts[i].stock;
+        } else if (others != "") {
+            std::cout << std::left << std::setw(27) << alerts[i].name
+                      << "        ";   // keep the "stock N" column empty
         } else {
-            std::cout << alerts[i].name << '\n';
+            std::cout << alerts[i].name;
         }
+
+        if (others != "") {
+            std::cout << "   in stock at: " << others;
+        }
+        std::cout << '\n';
     }
 
     std::cout << std::right;
 }
-
 // ===================== T10 - availableElsewhere (Hoang) =====================
+
+// List the other stores where the product is AVAILABLE (stock >= 6, level 0),
+// in file order, as "S001 (34), S003 (25)". Returns "" when there is none.
+// Only reports where stock is; it does not compute transfer quantities.
+std::string availableElsewhere(const std::vector<StockItem>& stockList,
+                               const std::string& storeId,
+                               const std::string& productId) {
+    std::string result = "";
+    int n = static_cast<int>(stockList.size());
+
+    for (int i = 0; i < n; ++i) {
+        bool sameProduct = (stockList[i].productId == productId);
+        bool otherStore = (stockList[i].storeId != storeId);
+
+        if (sameProduct && otherStore && stockLevel(stockList[i].stock) == 0) {
+            if (result != "") {
+                result += ", ";
+            }
+            result += stockList[i].storeId + " (" + std::to_string(stockList[i].stock) + ")";
+        }
+    }
+
+    return result;
+}
 
 // ===================== T11 - searchProduct (Hoang) =====================
 
@@ -876,7 +911,6 @@ int main(int argc, char* argv[]) {
     // M3 report: T09 build, sort, and print alerts
     std::vector<Alert> alerts = buildAlerts(products, stockList, opt.storeId);
     sortAlerts(alerts);
-    printAlerts(alerts);
-
+    printAlerts(alerts, stockList);   // T10 adds "in stock at" to each line
     return 0;
 }
