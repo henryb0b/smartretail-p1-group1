@@ -18,6 +18,7 @@
 #include <vector>
 #include <fstream>
 #include <utility>
+#include <iomanip>
 
 // ===================== T02 - Structs (Hoang) =====================
 
@@ -522,6 +523,122 @@ bool loadStock(const std::string& path,
 
 // ===================== T07 - printStoreTable, Summary (Thong) =====================
 
+// Counts products in a given store for each status level.
+void countByLevel(const std::vector<StockItem>& stock,
+                  const std::string& storeId,
+                  int& outCount,
+                  int& critCount,
+                  int& lowCount,
+                  int& availCount) {
+    outCount = 0;
+    critCount = 0;
+    lowCount = 0;
+    availCount = 0;
+
+    int n = static_cast<int>(stock.size());
+    for (int i = 0; i < n; ++i) {
+        if (stock[i].storeId != storeId) {
+            continue;
+        }
+
+        int level = stockLevel(stock[i].stock);
+        if (level == 1) {
+            ++outCount;
+        }
+        else if (level == 2) {
+            ++critCount;
+        }
+        else if (level == 3) {
+            ++lowCount;
+        }
+        else {
+            ++availCount;
+        }
+    }
+}
+
+// Prints the shelf status table and summary for a single store.
+void printStoreTable(const std::vector<StockItem>& stock,
+                     const std::string& storeId) {
+    std::cout << "SMART SHELF REPORT - " << storeId << '\n';
+    std::cout << "--------------------------------\n";
+    std::cout << std::left << std::setw(8) << "Product"
+              << std::right << std::setw(6) << "Stock"
+              << "    " << "Status\n";
+
+    bool hasItem = false;
+    std::string lowestId;
+    int lowestStock = 0;
+
+    bool hasUrgent = false;
+    std::string urgentId;
+    int urgentLevel = 0;
+    int urgentStock = 0;
+
+    int n = static_cast<int>(stock.size());
+    for (int i = 0; i < n; ++i) {
+        if (stock[i].storeId != storeId) {
+            continue;
+        }
+
+        int level = stockLevel(stock[i].stock);
+        std::string status = statusName(level);
+
+        std::cout << std::left << std::setw(8) << stock[i].productId
+                  << std::right << std::setw(6) << stock[i].stock
+                  << "    " << status << '\n';
+
+        if (!hasItem || stock[i].stock < lowestStock ||
+            (stock[i].stock == lowestStock && stock[i].productId < lowestId)) {
+            hasItem = true;
+            lowestStock = stock[i].stock;
+            lowestId = stock[i].productId;
+        }
+
+        if (level > 0) {
+            if (!hasUrgent || level < urgentLevel ||
+                (level == urgentLevel && stock[i].stock < urgentStock) ||
+                (level == urgentLevel && stock[i].stock == urgentStock &&
+                 stock[i].productId < urgentId)) {
+                hasUrgent = true;
+                urgentLevel = level;
+                urgentStock = stock[i].stock;
+                urgentId = stock[i].productId;
+            }
+        }
+    }
+
+    if (!hasItem) {
+        std::cout << "No products for store " << storeId << '\n';
+    }
+
+    int outCount = 0;
+    int critCount = 0;
+    int lowCount = 0;
+    int availCount = 0;
+    countByLevel(stock, storeId, outCount, critCount, lowCount, availCount);
+
+    std::cout << "Summary\n";
+    std::cout << "Out of stock : " << outCount << '\n';
+    std::cout << "Critical     : " << critCount << '\n';
+    std::cout << "Low stock    : " << lowCount << '\n';
+    std::cout << "Available    : " << availCount << '\n';
+
+    if (hasItem) {
+        std::cout << "Lowest stock : " << lowestId << " (" << lowestStock << ")\n";
+    }
+    else {
+        std::cout << "Lowest stock : none\n";
+    }
+
+    if (hasUrgent) {
+        std::cout << "Most urgent  : " << urgentId << '\n';
+    }
+    else {
+        std::cout << "Most urgent  : none\n";
+    }
+}
+
 // ===================== T08 - addCategory, printCategories (Thong) =====================
 
 // ===================== T09 - buildAlerts, sortAlerts (Tram) =====================
@@ -570,15 +687,8 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    std::cout << "Loaded " << products.size() << " products, "
-              << stockList.size() << " stock rows\n";
-
-    // Temporary output to check T02; later tasks replace it with the real report.
-    std::cout << "Data folder : " << opt.dataDir << '\n';
-    std::cout << "Store       : " << opt.storeId << '\n';
-    std::cout << "Product     : " << (opt.productId.empty() ? "(none)" : opt.productId) << '\n';
-    std::cout << "Export      : " << (opt.exportPath.empty() ? "(none)" : opt.exportPath) << '\n';
-    std::cout << "Compare     : " << (opt.comparePath.empty() ? "(none)" : opt.comparePath) << '\n';
+    // M3 report: T07 store table & summary (later tasks T08-T14 follow here)
+    printStoreTable(stockList, opt.storeId);
 
     return 0;
 }
