@@ -45,7 +45,6 @@ Pseudocode:
         SET hasUrgent = false
         SET lowestStock = 0, lowestId = ""
         SET urgentLevel = 0, urgentStock = 0, urgentId = ""
-        SET i = 0
 
         FOR i = 0 TO stock.size() - 1
             IF stock[i].storeId != storeId THEN
