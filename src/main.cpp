@@ -63,10 +63,11 @@ struct Options {
     std::string exportPath;         // empty = do not write a file
     std::string comparePath;        // empty = do not compare
 };
-// T10 prototypelerts
+// Prototype of availableElsewhere (T10), needed because printAlerts (T09) is written above it.
 std::string availableElsewhere(const std::vector<StockItem>& stockList,
                                const std::string& storeId,
                                const std::string& productId);
+
 // ===================== T02 - parseArgs (Hoang) =====================
 
 // Reads: <data_folder> [store_id] [product_id] [--export <file>] [--compare <file>]
@@ -804,6 +805,7 @@ void sortAlerts(std::vector<Alert>& alerts) {
     }
 }
 
+// Print the sorted alert list with aligned columns.
 // T10: each line ends with the other stores that still have the product AVAILABLE.
 void printAlerts(const std::vector<Alert>& alerts, const std::vector<StockItem>& stockList) {
     int n = static_cast<int>(alerts.size());
