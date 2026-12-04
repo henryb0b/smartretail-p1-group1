@@ -77,22 +77,17 @@
     // 4. printAlerts(alerts)
     START printAlerts(alerts)
         SET n = alerts.size()
-        PRINT newline + "ALERTS (highest priority first) - " + n + " alerts" + newline
-
-        FOR i = 0 TO n - 1 DO
-            SET status = statusName(alerts[i].level)
-            SET tag = "[" + status + "]"
-
-            PRINT right-aligned width 2 (i + 1) + ". "
-            PRINT left-aligned width 15 tag
-            PRINT left-aligned width 6 alerts[i].productId
-
+        PRINT header with n alerts
+        SET i = 0
+        WHILE i < n
+            CALL status = statusName(alerts[i].level)
+            PRINT (i + 1), "[" + status + "]", alerts[i].productId
             IF alerts[i].stock > 0 THEN
-                PRINT left-aligned width 27 alerts[i].name + " stock " + alerts[i].stock + newline
+                PRINT alerts[i].name, "stock", alerts[i].stock
             ELSE
-                PRINT left-aligned alerts[i].name + newline
+                PRINT alerts[i].name
             END IF
-        END FOR
-
-        SET output alignment TO right
+            SET i = i + 1
+        END WHILE
+        RESET alignment to right
     END
