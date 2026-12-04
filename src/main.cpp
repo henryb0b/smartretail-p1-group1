@@ -639,7 +639,95 @@ void printStoreTable(const std::vector<StockItem>& stock,
     }
 }
 
-// ===================== T08 - addCategory, printCategories (Thong) =====================
+// ===================== T08 - addCategory, sortCategories, printCategories (Thong) =====================
+
+// Adds one product to the statistics of its category.
+// The first product of a category creates a new CategoryStat.
+void addCategory(std::vector<CategoryStat>& stats,
+                 const std::string& category,
+                 bool isAlert) {
+    int found = -1;
+
+    int n = static_cast<int>(stats.size());
+    for (int i = 0; i < n; ++i) {
+        if (stats[i].category == category) {
+            found = i;
+            break;
+        }
+    }
+
+    if (found == -1) {
+        CategoryStat newStat;
+        newStat.category = category;
+        stats.push_back(newStat);
+        found = static_cast<int>(stats.size()) - 1;
+    }
+
+    ++stats[found].products;
+
+    if (isAlert) {
+        ++stats[found].alerts;
+    }
+}
+
+// Sorts the categories by name in ascending order (selection sort).
+void sortCategories(std::vector<CategoryStat>& stats) {
+    int n = static_cast<int>(stats.size());
+
+    for (int start = 0; start < n - 1; ++start) {
+        int smallest = start;
+
+        for (int i = start + 1; i < n; ++i) {
+            if (stats[i].category < stats[smallest].category) {
+                smallest = i;
+            }
+        }
+
+        std::swap(stats[start], stats[smallest]);
+    }
+}
+
+// Prints the BY CATEGORY table of one store: products and alerts per category,
+// sorted by category name.
+// Precondition: products are sorted by id (findProduct uses binary search).
+void printCategories(const std::vector<StockItem>& stock,
+                     const std::vector<Product>& products,
+                     const std::string& storeId) {
+    std::vector<CategoryStat> stats;
+
+    int n = static_cast<int>(stock.size());
+    for (int i = 0; i < n; ++i) {
+        if (stock[i].storeId != storeId) {
+            continue;
+        }
+
+        int index = findProduct(products, stock[i].productId);
+        if (index == -1) {
+            continue;   // loadStock already skips unknown products; kept as a safety check
+        }
+
+        bool isAlert = stockLevel(stock[i].stock) > 0;
+        addCategory(stats, products[index].category, isAlert);
+    }
+
+    sortCategories(stats);
+
+    std::cout << "\nBY CATEGORY\n";
+    std::cout << std::left << std::setw(18) << "Category"
+              << std::right << std::setw(8) << "Products"
+              << std::setw(8) << "Alerts" << '\n';
+
+    int count = static_cast<int>(stats.size());
+    for (int i = 0; i < count; ++i) {
+        std::cout << std::left << std::setw(18) << stats[i].category
+                  << std::right << std::setw(8) << stats[i].products
+                  << std::setw(8) << stats[i].alerts << '\n';
+    }
+
+    if (count == 0) {
+        std::cout << "none\n";
+    }
+}
 
 // ===================== T09 - buildAlerts, sortAlerts (Tram) =====================
 
@@ -687,8 +775,9 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // M3 report: T07 store table & summary (later tasks T08-T14 follow here)
+    // M3 report: T07 store table & summary, T08 category statistics (later tasks T09-T14 follow here)
     printStoreTable(stockList, opt.storeId);
+    printCategories(stockList, products, opt.storeId);
 
     return 0;
 }
