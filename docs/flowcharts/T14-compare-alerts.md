@@ -134,6 +134,7 @@ Reads a previously exported alerts CSV (`store_id,product_id,name,stock,status`)
     END FUNCTION
 
     FUNCTION compareAlerts(oldPath, currentAlerts)
+        oldAlerts = empty vector
         ok = loadOldAlerts(oldPath, oldAlerts)
         IF ok == false THEN
             RETURN false
