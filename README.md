@@ -141,6 +141,7 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 | T10 | Hoang | Claude | Drafted `availableElsewhere` and the `in stock at` part of `printAlerts` |
 | T11 | Hoang | Claude | Drafted `searchProduct` (reuses `findProduct`, `findStockItem`, `stockLevel`, `statusName`), its pseudocode; |
 | T12 | Tram | Gemini | Gemini: Drafted `sortStores`, `collectStores`, and `printChain`, flowcharts, pseudocode, test table and PR description |
+| T13 | Hoang | Claude | Drafted `exportAlerts` and the `--export` call in `main`, PR description |
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
 
