@@ -51,6 +51,10 @@ Output: Prints the `CHAIN SUMMARY` table (counts of `Out`, `Crit`, `Low`, `Avail
 
         n = stores.size()
         FOR i = 0 TO n - 1
+            outCount = 0
+            critCount = 0
+            lowCount = 0
+            availCount = 0
             CALL countByLevel(stockList, stores[i], outCount, critCount, lowCount, availCount)
             PRINT stores[i], outCount, critCount, lowCount, availCount
         END FOR
@@ -60,3 +64,12 @@ Output: Prints the `CHAIN SUMMARY` table (counts of `Out`, `Crit`, `Low`, `Avail
         END IF
         RETURN
     END FUNCTION
+
+## Tests
+
+| Command | Expected |
+| --- | --- |
+| `bin/p1 data/sample S001 P003` | `S001 1 2 3 2` (brief section 6) |
+| `bin/p1 data/full S001` | S001 `3 5 6 26`, S002 `2 9 3 26`, S003 `1 5 4 30`, sorted by store id; each row equals that store's Summary |
+| `bin/p1 data/edge/empty` | `none`, no crash |
+| `bin/p1 data/edge/dirty` | `S001 0 0 1 0` |

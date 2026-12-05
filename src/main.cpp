@@ -1018,7 +1018,7 @@ int main(int argc, char* argv[]) {
 
     // M3 report: T12 chain summary
     printChain(stockList);
-    
+
     // M3 report: T09 build, sort, and print alerts
     std::vector<Alert> alerts = buildAlerts(products, stockList, opt.storeId);
     sortAlerts(alerts);
