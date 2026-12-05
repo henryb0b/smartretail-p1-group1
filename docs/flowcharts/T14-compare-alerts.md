@@ -176,10 +176,13 @@ Reads a previously exported alerts CSV (`store_id,product_id,name,stock,status`)
 
 ## Test Cases (`--compare`)
 
-| Case | Scenario | Command | Expected |
-| :--- | :--- | :--- | :--- |
-| T14-1 | Normal diff (new + resolved alerts) | `bin/p1 data/sample S001 --compare old_alerts.csv` | Prints exact `New alerts` and sorted `Resolved alerts` |
-| T14-2 | Identical alert list | `bin/p1 data/sample S001 --compare same_alerts.csv` | `New alerts (0): none` and `Resolved alerts (0): none` |
-| T14-3 | Dirty old CSV (wrong columns, negative stock, stock >= 6, duplicate row) | `bin/p1 data/sample S001 --compare dirty_alerts.csv` | Warnings with line numbers on `stderr`, bad rows skipped, comparison completes |
-| T14-4 | Empty old CSV (0 bytes or header only) | `bin/p1 data/sample S001 --compare empty_alerts.csv` | All current alerts listed as `New alerts`, `Resolved alerts (0): none` |
-| T14-5 | Missing / unreadable old file | `bin/p1 data/sample S001 --compare does_not_exist.csv` | Error printed to `stderr`, exits with code `1`, no crash |
+All commands below are self-contained and reproducible directly from the repository root after building with `g++ -std=c++17 -Wall -Wextra src/main.cpp -o bin/p1`.
+
+| ID | Scenario | Input (command) | Expected | Actual | Pass/Fail |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| T14-1 | Same file for `--export` and `--compare` (old file has 2 alerts: `P003`, `P006`) | `printf "store_id,product_id,name,stock,status\nS001,P003,Nike Vomero 18,0,OUT OF STOCK\nS001,P006,Adidas Duramo SL,1,CRITICAL\n" > /tmp/t14_old.csv && bin/p1 data/full S001 --export /tmp/t14_old.csv --compare /tmp/t14_old.csv` | `New alerts (12)` (all S001 alerts except `P003`, `P006`), `Resolved alerts (0): none`; `/tmp/t14_old.csv` then overwritten with 14 current alerts | `New alerts (12): P017, P031, P036, P002, P011, P023, P008, P016, P007, P004, P021, P040`; `Resolved alerts (0): none` | Pass |
+| T14-2 | Identical alert list (compare against file just exported in T14-1) | `bin/p1 data/full S001 --compare /tmp/t14_old.csv` | `New alerts (0): none`, `Resolved alerts (0): none` | `New alerts (0): none`; `Resolved alerts (0): none` | Pass |
+| T14-3 | Cross-store compare (`S002` vs `S001` export file) | `bin/p1 data/full S002 --compare /tmp/t14_old.csv` | `New alerts (14)` (all `S002` alerts, starting with `P026`), `Resolved alerts (14)` (all `S001` alerts, sorted) | `New alerts (14)` (`1. [OUT OF STOCK] P026 ...`); `Resolved alerts (14)` (`1. [OUT OF STOCK] P003 ...`) | Pass |
+| T14-4 | Dirty old CSV (wrong column count, negative stock, `stock >= 6`, duplicate key) | `printf "store_id,product_id,name,stock,status\nbad,row\nS001,P001,Nike Pegasus 41,-2,OUT OF STOCK\nS001,P005,Asics Nimbus 26,10,AVAILABLE\nS001,P003,Nike Vomero 18,0,OUT OF STOCK\nS001,P003,Nike Vomero 18,0,OUT OF STOCK\nS001,P001,Nike Pegasus 41,2,CRITICAL\n" > /tmp/t14_dirty.csv && bin/p1 data/sample S001 --compare /tmp/t14_dirty.csv` | 4 warnings with line numbers on `stderr` (lines 2, 3, 4, 6), bad rows skipped, `New alerts (5)`, `Resolved alerts (1)` (`P001`) | 4 warnings (`line 2, 3, 4, 6`) printed to `stderr`; `New alerts (5)` (`P006, P002, P008, P007, P004`); `Resolved alerts (1)` (`1. [CRITICAL] P001 ... stock 2`) | Pass |
+| T14-5 | Empty old CSV (0 bytes) | `: > /tmp/t14_empty.csv && bin/p1 data/sample S001 --compare /tmp/t14_empty.csv` | `New alerts (6)` (all sample alerts), `Resolved alerts (0): none`, no crash | `New alerts (6)` (`P003, P006, P002, P008, P007, P004`); `Resolved alerts (0): none` | Pass |
+| T14-6 | Missing / unreadable compare file | `bin/p1 data/sample S001 --compare /tmp/nope.csv` | Clear error printed to `stderr`, exit code `1`, no crash | `Error: cannot open compare file /tmp/nope.csv`, exit code `1` | Pass |

@@ -1182,7 +1182,7 @@ int main(int argc, char* argv[]) {
 
         return 1;
     }
-    
+
     // M2: read products.csv and inventory.csv into vectors (bad rows are skipped with warnings).
     std::vector<Product> products;
 
@@ -1213,6 +1213,13 @@ int main(int argc, char* argv[]) {
     // M3 report: T11 search one product (skipped when no product_id is given)
     searchProduct(products, stockList, opt.storeId, opt.productId);
 
+    // M3 report: T14 compare current alerts against a previous export CSV
+    if (!opt.comparePath.empty()) {
+        if (!compareAlerts(opt.comparePath, alerts)) {
+            return 1;
+        }
+    }
+
     // M3 report: T13 export the alert list (only when --export is given)
     if (opt.exportPath != "") {
         if (!exportAlerts(opt.exportPath, alerts)) {
@@ -1220,12 +1227,5 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    // Extension: T14 compare current alerts against a previous export CSV
-    if (!opt.comparePath.empty()) {
-        if (!compareAlerts(opt.comparePath, alerts)) {
-            return 1;
-        }
-    }
-    
     return 0;
 }
