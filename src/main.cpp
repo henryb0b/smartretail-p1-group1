@@ -900,6 +900,80 @@ void searchProduct(const std::vector<Product>& products,
 
 // ===================== T12 - printChain (Tram) =====================
 
+// Sorts store IDs in ascending order (selection sort).
+void sortStores(std::vector<std::string>& stores) {
+    int n = static_cast<int>(stores.size());
+
+    for (int start = 0; start < n - 1; ++start) {
+        int smallest = start;
+
+        for (int i = start + 1; i < n; ++i) {
+            if (stores[i] < stores[smallest]) {
+                smallest = i;
+            }
+        }
+
+        std::swap(stores[start], stores[smallest]);
+    }
+}
+
+// Collects unique store IDs from stockList and returns them sorted ascending.
+std::vector<std::string> collectStores(const std::vector<StockItem>& stockList) {
+    std::vector<std::string> stores;
+    int m = static_cast<int>(stockList.size());
+
+    for (int i = 0; i < m; ++i) {
+        bool found = false;
+        int s = static_cast<int>(stores.size());
+
+        for (int j = 0; j < s; ++j) {
+            if (stores[j] == stockList[i].storeId) {
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            stores.push_back(stockList[i].storeId);
+        }
+    }
+
+    sortStores(stores);
+    return stores;
+}
+
+// Prints the CHAIN SUMMARY table: product counts by status level for every store,
+// sorted by store ID ascending.
+void printChain(const std::vector<StockItem>& stockList) {
+    std::vector<std::string> stores = collectStores(stockList);
+
+    std::cout << "\nCHAIN SUMMARY\n";
+    std::cout << std::left << std::setw(8) << "Store"
+              << std::right << std::setw(6) << "Out"
+              << std::setw(6) << "Crit"
+              << std::setw(6) << "Low"
+              << std::setw(7) << "Avail" << '\n';
+
+    int n = static_cast<int>(stores.size());
+    for (int i = 0; i < n; ++i) {
+        int outCount = 0;
+        int critCount = 0;
+        int lowCount = 0;
+        int availCount = 0;
+        countByLevel(stockList, stores[i], outCount, critCount, lowCount, availCount);
+
+        std::cout << std::left << std::setw(8) << stores[i]
+                  << std::right << std::setw(6) << outCount
+                  << std::setw(6) << critCount
+                  << std::setw(6) << lowCount
+                  << std::setw(7) << availCount << '\n';
+    }
+
+    if (n == 0) {
+        std::cout << "none\n";
+    }
+}
+
 // ===================== T13 - exportAlerts (Hoang) =====================
 
 // ===================== T14 - compareAlerts (Tram) =====================
@@ -941,6 +1015,9 @@ int main(int argc, char* argv[]) {
     // M3 report: T07 store table & summary, T08 category statistics (later tasks T09-T14 follow here)
     printStoreTable(stockList, opt.storeId);
     printCategories(stockList, products, opt.storeId);
+
+    // M3 report: T12 chain summary
+    printChain(stockList);
 
     // M3 report: T09 build, sort, and print alerts
     std::vector<Alert> alerts = buildAlerts(products, stockList, opt.storeId);
