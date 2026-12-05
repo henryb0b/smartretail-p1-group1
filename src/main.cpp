@@ -1116,6 +1116,7 @@ void printAlertGroup(const std::string& title, const std::vector<Alert>& alerts)
 
         std::cout << std::right << std::setw(2) << (i + 1) << ". "
                   << std::left << std::setw(15) << tag
+                  << std::left << std::setw(6) << alerts[i].storeId
                   << std::left << std::setw(6) << alerts[i].productId;
 
         if (alerts[i].stock > 0) {
