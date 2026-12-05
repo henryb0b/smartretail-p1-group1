@@ -3,7 +3,7 @@
 - `comesBefore(a, b)`: Input two alerts `a`, `b`; Output `true` if `a` comes before `b` by priority `level` ascending -> `stock` ascending -> `productId` ascending.
 - `buildAlerts(products, stockList, storeId)`: Input `products`, `stockList`, `storeId`; Output list of alerts for all non-AVAILABLE (`level != 0`) products in `storeId`.
 - `sortAlerts(alerts)`: Input/Output list `alerts` sorted in place using bubble sort with early exit (`swapped`).
-- `printAlerts(alerts)`: Input `alerts`; Output prints the aligned `ALERTS` section to standard output.
+- `printAlerts(alerts, stockList)`: Input `alerts`, `stockList`; Output prints the aligned `ALERTS` section to standard output. Since T10, each line ends with `in stock at: ...` from `availableElsewhere` (see [T10-available-elsewhere.md](T10-available-elsewhere.md)).
 
 ## Flowcharts
 
@@ -74,19 +74,26 @@
         END WHILE
     END
 
-    // 4. printAlerts(alerts)
-    START printAlerts(alerts)
+    // 4. printAlerts(alerts, stockList)   (in stock at added in T10)
+    START printAlerts(alerts, stockList)
         SET n = alerts.size()
         PRINT header with n alerts
         SET i = 0
         WHILE i < n
             CALL status = statusName(alerts[i].level)
+            CALL others = availableElsewhere(stockList, alerts[i].storeId, alerts[i].productId)
             PRINT right-aligned width 2 (i + 1), ". ", left-aligned width 15 "[" + status + "]", left-aligned width 6 alerts[i].productId
             IF alerts[i].stock > 0 THEN
                 PRINT left-aligned width 27 alerts[i].name, " stock ", alerts[i].stock
+            ELSE IF others != "" THEN
+                PRINT left-aligned width 27 alerts[i].name, 8 spaces (empty stock column)
             ELSE
                 PRINT alerts[i].name
             END IF
+            IF others != "" THEN
+                PRINT "   in stock at: ", others
+            END IF
+            PRINT new line
             SET i = i + 1
         END WHILE
         RESET alignment to right
