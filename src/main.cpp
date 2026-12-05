@@ -976,6 +976,32 @@ void printChain(const std::vector<StockItem>& stockList) {
 
 // ===================== T13 - exportAlerts (Hoang) =====================
 
+// Write the sorted alert list to a CSV file (--export <file.csv>), one alert per line,
+// in the same order as the ALERTS section, after the header line.
+// Returns false (and prints an error) when the file cannot be opened.
+bool exportAlerts(const std::vector<Alert>& alerts, const std::string& path) {
+    std::ofstream file(path);
+    if (!file.is_open()) {
+        std::cerr << "Error: cannot open file " << path << " for writing\n";
+        return false;
+    }
+
+    file << "store_id,product_id,name,stock,status\n";
+
+    int n = static_cast<int>(alerts.size());
+    for (int i = 0; i < n; ++i) {
+        file << alerts[i].storeId << ','
+             << alerts[i].productId << ','
+             << alerts[i].name << ','
+             << alerts[i].stock << ','
+             << statusName(alerts[i].level) << '\n';
+    }
+
+    file.close();
+    std::cout << "Exported " << n << " alerts to " << path << '\n';
+    return true;
+}
+
 // ===================== T14 - compareAlerts (Tram) =====================
 
 // ===================== main =====================
@@ -1024,8 +1050,15 @@ int main(int argc, char* argv[]) {
     sortAlerts(alerts);
     printAlerts(alerts, stockList);   // T10 adds "in stock at" to each line
 
-     // M3 report: T11 search one product (skipped when no product_id is given)
+         // M3 report: T11 search one product (skipped when no product_id is given)
     searchProduct(products, stockList, opt.storeId, opt.productId);
+
+    // M3 report: T13 export the alert list (only when --export is given)
+    if (opt.exportPath != "") {
+        if (!exportAlerts(alerts, opt.exportPath)) {
+            return 1;
+        }
+    }
 
     return 0;
 }
