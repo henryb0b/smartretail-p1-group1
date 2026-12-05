@@ -113,7 +113,7 @@ Do not commit directly to `main`.
 | T08 | Category statistics | addCategory, sortCategories, printCategories | Thong (vthonq) | Hoang (henryb0b) | yes | [#14](https://github.com/henryb0b/smartretail-p1-group1/pull/14) |
 | T09 | Build and sort alerts | buildAlerts, sortAlerts, comesBefore, printAlerts | Tram (thaotram72) | Thong (vthonq) | yes | [#15](https://github.com/henryb0b/smartretail-p1-group1/pull/15) |
 | T10 | In stock at other stores | availableElsewhere | Hoang (henryb0b) | Thong (vthonq) | yes | [#17](https://github.com/henryb0b/smartretail-p1-group1/pull/17) |
-| T11 | Search one product | searchProduct | Hoang (henryb0b) | Tram (thaotram72) | yes | |
+| T11 | Search one product | searchProduct | Hoang (henryb0b) | Tram (thaotram72) | yes | [#18](https://github.com/henryb0b/smartretail-p1-group1/pull/18) |
 | T12 | Chain summary | printChain | Tram (thaotram72) | Hoang (henryb0b) | yes | |
 | T13 | Export alerts | exportAlerts | Hoang (henryb0b) | Thong (vthonq) | yes | |
 | T14 | Extension --compare | compareAlerts | Tram (thaotram72) | Hoang (henryb0b) | yes | |
