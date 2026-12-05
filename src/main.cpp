@@ -866,6 +866,38 @@ std::string availableElsewhere(const std::vector<StockItem>& stockList,
 
 // ===================== T11 - searchProduct (Hoang) =====================
 
+// Search one product given on the command line (opt.productId) in one store.
+// Prints one line: the product's stock and status in the store, or says clearly
+// that the id is not in the catalogue or that the store has no row for it.
+// An empty productId means no search was asked for, so nothing is printed.
+void searchProduct(const std::vector<Product>& products,
+                   const std::vector<StockItem>& stockList,
+                   const std::string& storeId,
+                   const std::string& productId) {
+    if (productId == "") {
+        return;
+    }
+
+    std::cout << "SEARCH " << productId << ": ";
+
+    int productIndex = findProduct(products, productId);
+    if (productIndex == -1) {
+        std::cout << productId << " not found in the catalogue\n";
+        return;
+    }
+
+    std::string name = products[productIndex].name;
+    int stockIndex = findStockItem(stockList, storeId, productId);
+    if (stockIndex == -1) {
+        std::cout << productId << " " << name << " | not stocked in store " << storeId << '\n';
+        return;
+    }
+
+    int stock = stockList[stockIndex].stock;
+    std::cout << productId << " " << name << " | stock " << stock
+              << " | " << statusName(stockLevel(stock)) << '\n';
+}
+
 // ===================== T12 - printChain (Tram) =====================
 
 // ===================== T13 - exportAlerts (Hoang) =====================
@@ -914,5 +946,9 @@ int main(int argc, char* argv[]) {
     std::vector<Alert> alerts = buildAlerts(products, stockList, opt.storeId);
     sortAlerts(alerts);
     printAlerts(alerts, stockList);   // T10 adds "in stock at" to each line
+
+     // M3 report: T11 search one product (skipped when no product_id is given)
+    searchProduct(products, stockList, opt.storeId, opt.productId);
+
     return 0;
 }
