@@ -115,7 +115,7 @@ Do not commit directly to `main`.
 | T11 | Search one product | searchProduct | Hoang (henryb0b) | Tram (thaotram72) | yes | [#18](https://github.com/henryb0b/smartretail-p1-group1/pull/18) |
 | T12 | Chain summary | sortStores, collectStores, printChain | Tram (thaotram72) | Hoang (henryb0b) | yes | [#19](https://github.com/henryb0b/smartretail-p1-group1/pull/19) |
 | T13 | Export alerts | exportAlerts | Hoang (henryb0b) | Thong (vthonq) | yes | [#20](https://github.com/henryb0b/smartretail-p1-group1/pull/20) |
-| T14 | Extension --compare | compareAlerts | Tram (thaotram72) | Hoang (henryb0b) | yes | |
+| T14 | Extension --compare | compareAlerts, findAlerts, loadOldAlerts, printAlertGroup | Tram (thaotram72) | Hoang (henryb0b) | yes | |
 | T15 | Architecture + README fixes after M1; `main` loads the CSV files (M2) | docs/architecture.md, README.md, main | Hoang (henryb0b) | Tram (thaotram72) | not needed | [#11](https://github.com/henryb0b/smartretail-p1-group1/pull/11) |
 | T16 | Test cases | tests/test_cases.md, tests/expected/ | Thong (vthonq) | Tram (thaotram72) | not needed | |
 | T17 | Slides | docs/slides.pdf | Tram (thaotram72) | Thong (vthonq) | not needed | |
@@ -141,6 +141,7 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 | T11 | Hoang | Claude | Drafted `searchProduct` (reuses `findProduct`, `findStockItem`, `stockLevel`, `statusName`), and pseudocode |
 | T12 | Tram | Gemini | Gemini: Drafted `sortStores`, `collectStores`, and `printChain`, flowcharts, pseudocode, test table and PR description |
 | T13 | Hoang | Claude | Drafted `exportAlerts` and the `--export` call in `main`, pseudocode and PR |
+| T14 | Tram | Gemini | Gemini: Drafted `findAlert`, `loadOldAlerts`, `printAlertGroup`, and `compareAlerts`, flowcharts, pseudocode, test table and PR description |
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
 

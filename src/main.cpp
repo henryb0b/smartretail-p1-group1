@@ -1004,6 +1004,166 @@ bool exportAlerts(const std::string& path, const std::vector<Alert>& alerts) {
 
 // ===================== T14 - compareAlerts (Tram) =====================
 
+// Linear search for an alert matching (storeId, productId).
+// Returns its index in alerts, or -1 if not found.
+int findAlert(const std::vector<Alert>& alerts,
+              const std::string& storeId,
+              const std::string& productId) {
+    int n = static_cast<int>(alerts.size());
+
+    for (int i = 0; i < n; ++i) {
+        if (alerts[i].storeId == storeId && alerts[i].productId == productId) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+// Reads a previous --export CSV file (store_id,product_id,name,stock,status)
+// into oldAlerts. Skips invalid or duplicate rows with warnings to std::cerr.
+// Returns false if the file cannot be opened.
+bool loadOldAlerts(const std::string& oldPath, std::vector<Alert>& oldAlerts) {
+    std::ifstream file(oldPath);
+    if (!file) {
+        std::cerr << "Error: cannot open compare file " << oldPath << '\n';
+        return false;
+    }
+
+    oldAlerts.clear();
+    std::string line;
+    int lineNum = 1;
+
+    // Skip the header row (store_id,product_id,name,stock,status)
+    if (!std::getline(file, line)) {
+        file.close();
+        return true;
+    }
+
+    while (std::getline(file, line)) {
+        ++lineNum;
+
+        std::string cleanLine = trimField(line);
+        if (cleanLine.empty()) {
+            continue;
+        }
+
+        std::vector<std::string> cols = splitLine(cleanLine);
+        if (static_cast<int>(cols.size()) != 5) {
+            std::cerr << "Warning (compare line " << lineNum << "): expected 5 columns, got "
+                      << cols.size() << ". Row skipped.\n";
+            continue;
+        }
+
+        std::string storeId = trimField(cols[0]);
+        std::string productId = trimField(cols[1]);
+        std::string name = trimField(cols[2]);
+        std::string stockStr = trimField(cols[3]);
+        std::string statusStr = trimField(cols[4]);
+
+        if (storeId.empty() || productId.empty() || statusStr.empty()) {
+            std::cerr << "Warning (compare line " << lineNum
+                      << "): empty store_id, product_id, or status. Row skipped.\n";
+            continue;
+        }
+
+        int stockVal = 0;
+        if (!parseStock(stockStr, stockVal)) {
+            std::cerr << "Warning (compare line " << lineNum << "): invalid stock '" << stockStr
+                      << "'. Row skipped.\n";
+            continue;
+        }
+
+        int level = stockLevel(stockVal);
+        if (level == 0) {
+            std::cerr << "Warning (compare line " << lineNum << "): stock " << stockVal
+                      << " is not an alert. Row skipped.\n";
+            continue;
+        }
+
+        if (findAlert(oldAlerts, storeId, productId) != -1) {
+            std::cerr << "Warning (compare line " << lineNum << "): duplicate alert ("
+                      << storeId << ", " << productId << "). Row skipped.\n";
+            continue;
+        }
+
+        Alert alert;
+        alert.storeId = storeId;
+        alert.productId = productId;
+        alert.name = name;
+        alert.stock = stockVal;
+        alert.level = level;
+        oldAlerts.push_back(alert);
+    }
+
+    file.close();
+    return true;
+}
+
+// Prints one group of alerts (either New alerts or Resolved alerts).
+void printAlertGroup(const std::string& title, const std::vector<Alert>& alerts) {
+    int n = static_cast<int>(alerts.size());
+    std::cout << title << " (" << n << "):\n";
+
+    if (n == 0) {
+        std::cout << "  none\n";
+        return;
+    }
+
+    for (int i = 0; i < n; ++i) {
+        std::string status = statusName(alerts[i].level);
+        std::string tag = "[" + status + "]";
+
+        std::cout << std::right << std::setw(2) << (i + 1) << ". "
+                  << std::left << std::setw(15) << tag
+                  << std::left << std::setw(6) << alerts[i].productId;
+
+        if (alerts[i].stock > 0) {
+            std::cout << std::left << std::setw(27) << alerts[i].name
+                      << " stock " << alerts[i].stock;
+        } else {
+            std::cout << alerts[i].name;
+        }
+        std::cout << '\n';
+    }
+
+    std::cout << std::right;
+}
+
+// Compares currentAlerts against a previously exported alerts CSV at oldPath.
+// Prints newly appeared alerts and resolved alerts.
+// Returns false if oldPath cannot be opened.
+bool compareAlerts(const std::string& oldPath, const std::vector<Alert>& currentAlerts) {
+    std::vector<Alert> oldAlerts;
+    if (!loadOldAlerts(oldPath, oldAlerts)) {
+        return false;
+    }
+
+    std::vector<Alert> newAlerts;
+    int curCount = static_cast<int>(currentAlerts.size());
+    for (int i = 0; i < curCount; ++i) {
+        if (findAlert(oldAlerts, currentAlerts[i].storeId, currentAlerts[i].productId) == -1) {
+            newAlerts.push_back(currentAlerts[i]);
+        }
+    }
+
+    std::vector<Alert> resolvedAlerts;
+    int oldCount = static_cast<int>(oldAlerts.size());
+    for (int i = 0; i < oldCount; ++i) {
+        if (findAlert(currentAlerts, oldAlerts[i].storeId, oldAlerts[i].productId) == -1) {
+            resolvedAlerts.push_back(oldAlerts[i]);
+        }
+    }
+
+    sortAlerts(resolvedAlerts);
+
+    std::cout << "\nCOMPARE ALERTS (vs " << oldPath << ")\n";
+    printAlertGroup("New alerts", newAlerts);
+    printAlertGroup("Resolved alerts", resolvedAlerts);
+
+    return true;
+}
+
 // ===================== main =====================
 
 int main(int argc, char* argv[]) {
@@ -1060,5 +1220,12 @@ int main(int argc, char* argv[]) {
         }
     }
 
+    // Extension: T14 compare current alerts against a previous export CSV
+    if (!opt.comparePath.empty()) {
+        if (!compareAlerts(opt.comparePath, alerts)) {
+            return 1;
+        }
+    }
+    
     return 0;
 }
