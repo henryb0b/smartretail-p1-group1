@@ -1,4 +1,3 @@
-
 # SmartRetail P1 – Group 1
 
 ## Project Overview
@@ -139,9 +138,9 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 | T08 | Thong | Claude | Drafted `addCategory`, `sortCategories`, `printCategories`; generated the draw.io flowchart and exported the PNG; wrote the pseudocode, test table and PR; cross-checked the category counts on `data/full`; applied the review fixes |
 | T09 | Tram | Gemini, ChatGPT | Gemini: Drafted `comesBefore`, `buildAlerts`, `sortAlerts`, and `printAlerts`, flowcharts, pseudocode, and PR description; ChatGPT: Reviewed the logic |
 | T10 | Hoang | Claude | Drafted `availableElsewhere` and the `in stock at` part of `printAlerts` |
-| T11 | Hoang | Claude | Drafted `searchProduct` (reuses `findProduct`, `findStockItem`, `stockLevel`, `statusName`), its pseudocode; |
+| T11 | Hoang | Claude | Drafted `searchProduct` (reuses `findProduct`, `findStockItem`, `stockLevel`, `statusName`), and pseudocode |
 | T12 | Tram | Gemini | Gemini: Drafted `sortStores`, `collectStores`, and `printChain`, flowcharts, pseudocode, test table and PR description |
-| T13 | Hoang | Claude | Drafted `exportAlerts` and the `--export` call in `main`, PR description |
+| T13 | Hoang | Claude | Drafted `exportAlerts` and the `--export` call in `main`, pseudocode and PR |
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
 

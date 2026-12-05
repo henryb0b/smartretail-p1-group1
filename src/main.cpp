@@ -979,7 +979,8 @@ void printChain(const std::vector<StockItem>& stockList) {
 // Write the sorted alert list to a CSV file (--export <file.csv>), one alert per line,
 // in the same order as the ALERTS section, after the header line.
 // Returns false (and prints an error) when the file cannot be opened.
-bool exportAlerts(const std::string& path, const std::vector<Alert>& alerts) {    std::ofstream file(path);
+bool exportAlerts(const std::string& path, const std::vector<Alert>& alerts) {
+    std::ofstream file(path);
     if (!file.is_open()) {
         std::cerr << "Error: cannot open file " << path << " for writing\n";
         return false;
@@ -1054,7 +1055,8 @@ int main(int argc, char* argv[]) {
 
     // M3 report: T13 export the alert list (only when --export is given)
     if (opt.exportPath != "") {
-        if (!exportAlerts(opt.exportPath, alerts)) {            return 1;
+        if (!exportAlerts(opt.exportPath, alerts)) {
+            return 1;
         }
     }
 

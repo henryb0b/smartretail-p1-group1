@@ -1,6 +1,6 @@
-# T13 – exportAlerts(alerts, path)
+# T13 – exportAlerts(path, alerts)
 
-Input: `alerts` (the alert list after `sortAlerts`, highest priority first), `path` (the file name given with `--export`).
+Input: `path` (the file name given with `--export`), `alerts` (the alert list after `sortAlerts`, highest priority first). The parameter order follows the brief (section 5: `exportAlerts(path, alerts)`).
 Output: `true` when the CSV file was written; `false` when the file cannot be opened (an error is printed on `cerr`).
 
 Brief (section 5): "With `--export <file.csv>`, write the alert list (in the sorted order) to CSV with header `store_id,product_id,name,stock,status`. If the file cannot be opened, report an error." TC08 checks a valid file (header + the right number of alert lines) and a path that cannot be written (error).
@@ -11,7 +11,7 @@ Brief (section 5): "With `--export <file.csv>`, write the alert list (in the sor
 
 ## Pseudocode
 
-    START exportAlerts(alerts, path)
+    START exportAlerts(path, alerts)
         OPEN file at path for writing
         IF the file is not open THEN
             PRINT "Error: cannot open file " + path + " for writing" TO cerr
@@ -32,7 +32,7 @@ Brief (section 5): "With `--export <file.csv>`, write the alert list (in the sor
 
     // in main, after searchProduct
     IF opt.exportPath ≠ "" THEN
-        IF NOT exportAlerts(alerts, opt.exportPath) THEN
+        IF NOT exportAlerts(opt.exportPath, alerts) THEN
             RETURN 1
         END IF
     END IF
