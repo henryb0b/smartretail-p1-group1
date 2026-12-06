@@ -117,7 +117,7 @@ Do not commit directly to `main`.
 | T13 | Export alerts | exportAlerts | Hoang (henryb0b) | Thong (vthonq) | yes | [#20](https://github.com/henryb0b/smartretail-p1-group1/pull/20) |
 | T14 | Extension --compare | compareAlerts, findAlert, loadOldAlerts, printAlertGroup | Tram (thaotram72) | Hoang (henryb0b) | yes | [#21](https://github.com/henryb0b/smartretail-p1-group1/pull/21) |
 | T15 | Architecture + README fixes after M1; `main` loads the CSV files (M2) | docs/architecture.md, README.md, main | Hoang (henryb0b) | Tram (thaotram72) | not needed | [#11](https://github.com/henryb0b/smartretail-p1-group1/pull/11) |
-| T16 | Test cases | tests/test_cases.md, tests/expected/ | Thong (vthonq) | Tram (thaotram72) | not needed | |
+| T16 | Test cases | tests/test_cases.md, tests/expected/ | Thong (vthonq) | Tram (thaotram72) | not needed | [#16](https://github.com/henryb0b/smartretail-p1-group1/pull/16) |
 | T17 | Slides | docs/slides.pdf | Tram (thaotram72) | Thong (vthonq) | not needed | |
 | T18 | Final README + tag final | README.md | Hoang (henryb0b) | Thong (vthonq) | not needed | |
 | T19 | M1 coordination: task table, PR template, folders | README.md, .github, tests/, docs/images/ | Hoang (henryb0b) | Tram (thaotram72) | not needed | 	[#4](https://github.com/henryb0b/smartretail-p1-group1/pull/4) |
@@ -143,6 +143,7 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 | T13 | Hoang | Claude | Drafted `exportAlerts` and the `--export` call in `main`, pseudocode and PR |
 | T14 | Tram | Gemini | Gemini: Drafted `findAlert`, `loadOldAlerts`, `printAlertGroup`, and `compareAlerts`, flowcharts, pseudocode, test table and PR description |
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
+| T16 | Thong | Claude | Found the boundary, duplicate, invalid and unknown-product lines in `data/full` and `data/edge`; explained each test case (I worked out the Expected values with it); drafted `tests/test_cases.md` and the PR |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
 
 References: P1 brief and submission guide (lecturer), class examples for sessions 2–6 (code style, selection/bubble sort, binary search), draw.io for flowcharts.
