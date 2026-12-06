@@ -63,6 +63,10 @@ struct Options {
     std::string exportPath;         // empty = do not write a file
     std::string comparePath;        // empty = do not compare
 };
+// Prototype of availableElsewhere (T10), needed because printAlerts (T09) is written above it.
+std::string availableElsewhere(const std::vector<StockItem>& stockList,
+                               const std::string& storeId,
+                               const std::string& productId);
 
 // ===================== T02 - parseArgs (Hoang) =====================
 
@@ -802,13 +806,15 @@ void sortAlerts(std::vector<Alert>& alerts) {
 }
 
 // Print the sorted alert list with aligned columns.
-void printAlerts(const std::vector<Alert>& alerts) {
+// T10: each line ends with the other stores that still have the product AVAILABLE.
+void printAlerts(const std::vector<Alert>& alerts, const std::vector<StockItem>& stockList) {
     int n = static_cast<int>(alerts.size());
     std::cout << "\nALERTS (highest priority first) - " << n << " alerts\n";
 
     for (int i = 0; i < n; ++i) {
         std::string status = statusName(alerts[i].level);
         std::string tag = "[" + status + "]";
+        std::string others = availableElsewhere(stockList, alerts[i].storeId, alerts[i].productId);
 
         std::cout << std::right << std::setw(2) << (i + 1) << ". "
                   << std::left << std::setw(15) << tag
@@ -816,24 +822,348 @@ void printAlerts(const std::vector<Alert>& alerts) {
 
         if (alerts[i].stock > 0) {
             std::cout << std::left << std::setw(27) << alerts[i].name
-                      << " stock " << alerts[i].stock << '\n';
+                      << " stock " << alerts[i].stock;
+        } else if (others != "") {
+            std::cout << std::left << std::setw(27) << alerts[i].name
+                      << "        ";   // keep the "stock N" column empty
         } else {
-            std::cout << alerts[i].name << '\n';
+            std::cout << alerts[i].name;
         }
+
+        if (others != "") {
+            std::cout << "   in stock at: " << others;
+        }
+        std::cout << '\n';
+    }
+
+    std::cout << std::right;
+}
+// ===================== T10 - availableElsewhere (Hoang) =====================
+
+// List the other stores where the product is AVAILABLE (stock >= 6, level 0),
+// in file order, as "S001 (34), S003 (25)". Returns "" when there is none.
+// Only reports where stock is; it does not compute transfer quantities.
+std::string availableElsewhere(const std::vector<StockItem>& stockList,
+                               const std::string& storeId,
+                               const std::string& productId) {
+    std::string result = "";
+    int n = static_cast<int>(stockList.size());
+
+    for (int i = 0; i < n; ++i) {
+        bool sameProduct = (stockList[i].productId == productId);
+        bool otherStore = (stockList[i].storeId != storeId);
+
+        if (sameProduct && otherStore && stockLevel(stockList[i].stock) == 0) {
+            if (result != "") {
+                result += ", ";
+            }
+            result += stockList[i].storeId + " (" + std::to_string(stockList[i].stock) + ")";
+        }
+    }
+
+    return result;
+}
+
+// ===================== T11 - searchProduct (Hoang) =====================
+
+// Search one product given on the command line (opt.productId) in one store.
+// Prints one line: the product's stock and status in the store, or says clearly
+// that the id is not in the catalogue or that the store has no row for it.
+// An empty productId means no search was asked for, so nothing is printed.
+void searchProduct(const std::vector<Product>& products,
+                   const std::vector<StockItem>& stockList,
+                   const std::string& storeId,
+                   const std::string& productId) {
+    if (productId == "") {
+        return;
+    }
+
+    std::cout << "SEARCH " << productId << ": ";
+
+    int productIndex = findProduct(products, productId);
+    if (productIndex == -1) {
+        std::cout << productId << " not found in the catalogue\n";
+        return;
+    }
+
+    std::string name = products[productIndex].name;
+    int stockIndex = findStockItem(stockList, storeId, productId);
+    if (stockIndex == -1) {
+        std::cout << productId << " " << name << " | not stocked in store " << storeId << '\n';
+        return;
+    }
+
+    int stock = stockList[stockIndex].stock;
+    std::cout << productId << " " << name << " | stock " << stock
+              << " | " << statusName(stockLevel(stock)) << '\n';
+}
+
+// ===================== T12 - printChain (Tram) =====================
+
+// Sorts store IDs in ascending order (selection sort).
+void sortStores(std::vector<std::string>& stores) {
+    int n = static_cast<int>(stores.size());
+
+    for (int start = 0; start < n - 1; ++start) {
+        int smallest = start;
+
+        for (int i = start + 1; i < n; ++i) {
+            if (stores[i] < stores[smallest]) {
+                smallest = i;
+            }
+        }
+
+        std::swap(stores[start], stores[smallest]);
+    }
+}
+
+// Collects unique store IDs from stockList and returns them sorted ascending.
+std::vector<std::string> collectStores(const std::vector<StockItem>& stockList) {
+    std::vector<std::string> stores;
+    int m = static_cast<int>(stockList.size());
+
+    for (int i = 0; i < m; ++i) {
+        bool found = false;
+        int s = static_cast<int>(stores.size());
+
+        for (int j = 0; j < s; ++j) {
+            if (stores[j] == stockList[i].storeId) {
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            stores.push_back(stockList[i].storeId);
+        }
+    }
+
+    sortStores(stores);
+    return stores;
+}
+
+// Prints the CHAIN SUMMARY table: product counts by status level for every store,
+// sorted by store ID ascending.
+void printChain(const std::vector<StockItem>& stockList) {
+    std::vector<std::string> stores = collectStores(stockList);
+
+    std::cout << "\nCHAIN SUMMARY\n";
+    std::cout << std::left << std::setw(8) << "Store"
+              << std::right << std::setw(6) << "Out"
+              << std::setw(6) << "Crit"
+              << std::setw(6) << "Low"
+              << std::setw(7) << "Avail" << '\n';
+
+    int n = static_cast<int>(stores.size());
+    for (int i = 0; i < n; ++i) {
+        int outCount = 0;
+        int critCount = 0;
+        int lowCount = 0;
+        int availCount = 0;
+        countByLevel(stockList, stores[i], outCount, critCount, lowCount, availCount);
+
+        std::cout << std::left << std::setw(8) << stores[i]
+                  << std::right << std::setw(6) << outCount
+                  << std::setw(6) << critCount
+                  << std::setw(6) << lowCount
+                  << std::setw(7) << availCount << '\n';
+    }
+
+    if (n == 0) {
+        std::cout << "none\n";
+    }
+}
+
+// ===================== T13 - exportAlerts (Hoang) =====================
+
+// Write the sorted alert list to a CSV file (--export <file.csv>), one alert per line,
+// in the same order as the ALERTS section, after the header line.
+// Returns false (and prints an error) when the file cannot be opened.
+bool exportAlerts(const std::string& path, const std::vector<Alert>& alerts) {
+    std::ofstream file(path);
+    if (!file.is_open()) {
+        std::cerr << "Error: cannot open file " << path << " for writing\n";
+        return false;
+    }
+
+    file << "store_id,product_id,name,stock,status\n";
+
+    int n = static_cast<int>(alerts.size());
+    for (int i = 0; i < n; ++i) {
+        file << alerts[i].storeId << ','
+             << alerts[i].productId << ','
+             << alerts[i].name << ','
+             << alerts[i].stock << ','
+             << statusName(alerts[i].level) << '\n';
+    }
+
+    file.close();
+    std::cout << "Exported " << n << " alerts to " << path << '\n';
+    return true;
+}
+
+// ===================== T14 - compareAlerts (Tram) =====================
+
+// Linear search for an alert matching (storeId, productId).
+// Returns its index in alerts, or -1 if not found.
+int findAlert(const std::vector<Alert>& alerts,
+              const std::string& storeId,
+              const std::string& productId) {
+    int n = static_cast<int>(alerts.size());
+
+    for (int i = 0; i < n; ++i) {
+        if (alerts[i].storeId == storeId && alerts[i].productId == productId) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+// Reads a previous --export CSV file (store_id,product_id,name,stock,status)
+// into oldAlerts. Skips invalid or duplicate rows with warnings to std::cerr.
+// Returns false if the file cannot be opened.
+bool loadOldAlerts(const std::string& oldPath, std::vector<Alert>& oldAlerts) {
+    std::ifstream file(oldPath);
+    if (!file) {
+        std::cerr << "Error: cannot open compare file " << oldPath << '\n';
+        return false;
+    }
+
+    oldAlerts.clear();
+    std::string line;
+    int lineNum = 1;
+
+    // Skip the header row (store_id,product_id,name,stock,status)
+    if (!std::getline(file, line)) {
+        file.close();
+        return true;
+    }
+
+    while (std::getline(file, line)) {
+        ++lineNum;
+
+        std::string cleanLine = trimField(line);
+        if (cleanLine.empty()) {
+            continue;
+        }
+
+        std::vector<std::string> cols = splitLine(cleanLine);
+        if (static_cast<int>(cols.size()) != 5) {
+            std::cerr << "Warning (compare line " << lineNum << "): expected 5 columns, got "
+                      << cols.size() << ". Row skipped.\n";
+            continue;
+        }
+
+        std::string storeId = trimField(cols[0]);
+        std::string productId = trimField(cols[1]);
+        std::string name = trimField(cols[2]);
+        std::string stockStr = trimField(cols[3]);
+        std::string statusStr = trimField(cols[4]);
+
+        if (storeId.empty() || productId.empty() || statusStr.empty()) {
+            std::cerr << "Warning (compare line " << lineNum
+                      << "): empty store_id, product_id, or status. Row skipped.\n";
+            continue;
+        }
+
+        int stockVal = 0;
+        if (!parseStock(stockStr, stockVal)) {
+            std::cerr << "Warning (compare line " << lineNum << "): invalid stock '" << stockStr
+                      << "'. Row skipped.\n";
+            continue;
+        }
+
+        int level = stockLevel(stockVal);
+        if (level == 0) {
+            std::cerr << "Warning (compare line " << lineNum << "): stock " << stockVal
+                      << " is not an alert. Row skipped.\n";
+            continue;
+        }
+
+        if (findAlert(oldAlerts, storeId, productId) != -1) {
+            std::cerr << "Warning (compare line " << lineNum << "): duplicate alert ("
+                      << storeId << ", " << productId << "). Row skipped.\n";
+            continue;
+        }
+
+        Alert alert;
+        alert.storeId = storeId;
+        alert.productId = productId;
+        alert.name = name;
+        alert.stock = stockVal;
+        alert.level = level;
+        oldAlerts.push_back(alert);
+    }
+
+    file.close();
+    return true;
+}
+
+// Prints one group of alerts (either New alerts or Resolved alerts).
+void printAlertGroup(const std::string& title, const std::vector<Alert>& alerts) {
+    int n = static_cast<int>(alerts.size());
+    std::cout << title << " (" << n << "):\n";
+
+    if (n == 0) {
+        std::cout << "  none\n";
+        return;
+    }
+
+    for (int i = 0; i < n; ++i) {
+        std::string status = statusName(alerts[i].level);
+        std::string tag = "[" + status + "]";
+
+        std::cout << std::right << std::setw(2) << (i + 1) << ". "
+                  << std::left << std::setw(15) << tag
+                  << std::left << std::setw(6) << alerts[i].storeId
+                  << std::left << std::setw(6) << alerts[i].productId;
+
+        if (alerts[i].stock > 0) {
+            std::cout << std::left << std::setw(27) << alerts[i].name
+                      << " stock " << alerts[i].stock;
+        } else {
+            std::cout << alerts[i].name;
+        }
+        std::cout << '\n';
     }
 
     std::cout << std::right;
 }
 
-// ===================== T10 - availableElsewhere (Hoang) =====================
+// Compares currentAlerts against a previously exported alerts CSV at oldPath.
+// Prints newly appeared alerts and resolved alerts.
+// Returns false if oldPath cannot be opened.
+bool compareAlerts(const std::string& oldPath, const std::vector<Alert>& currentAlerts) {
+    std::vector<Alert> oldAlerts;
+    if (!loadOldAlerts(oldPath, oldAlerts)) {
+        return false;
+    }
 
-// ===================== T11 - searchProduct (Hoang) =====================
+    std::vector<Alert> newAlerts;
+    int curCount = static_cast<int>(currentAlerts.size());
+    for (int i = 0; i < curCount; ++i) {
+        if (findAlert(oldAlerts, currentAlerts[i].storeId, currentAlerts[i].productId) == -1) {
+            newAlerts.push_back(currentAlerts[i]);
+        }
+    }
 
-// ===================== T12 - printChain (Tram) =====================
+    std::vector<Alert> resolvedAlerts;
+    int oldCount = static_cast<int>(oldAlerts.size());
+    for (int i = 0; i < oldCount; ++i) {
+        if (findAlert(currentAlerts, oldAlerts[i].storeId, oldAlerts[i].productId) == -1) {
+            resolvedAlerts.push_back(oldAlerts[i]);
+        }
+    }
 
-// ===================== T13 - exportAlerts (Hoang) =====================
+    sortAlerts(resolvedAlerts);
 
-// ===================== T14 - compareAlerts (Tram) =====================
+    std::cout << "\nCOMPARE ALERTS (vs " << oldPath << ")\n";
+    printAlertGroup("New alerts", newAlerts);
+    printAlertGroup("Resolved alerts", resolvedAlerts);
+
+    return true;
+}
 
 // ===================== main =====================
 
@@ -853,7 +1183,7 @@ int main(int argc, char* argv[]) {
 
         return 1;
     }
-    
+
     // M2: read products.csv and inventory.csv into vectors (bad rows are skipped with warnings).
     std::vector<Product> products;
 
@@ -873,10 +1203,30 @@ int main(int argc, char* argv[]) {
     printStoreTable(stockList, opt.storeId);
     printCategories(stockList, products, opt.storeId);
 
+    // M3 report: T12 chain summary
+    printChain(stockList);
+
     // M3 report: T09 build, sort, and print alerts
     std::vector<Alert> alerts = buildAlerts(products, stockList, opt.storeId);
     sortAlerts(alerts);
-    printAlerts(alerts);
+    printAlerts(alerts, stockList);   // T10 adds "in stock at" to each line
+
+    // M3 report: T11 search one product (skipped when no product_id is given)
+    searchProduct(products, stockList, opt.storeId, opt.productId);
+
+    // M3 report: T14 compare current alerts against a previous export CSV
+    if (!opt.comparePath.empty()) {
+        if (!compareAlerts(opt.comparePath, alerts)) {
+            return 1;
+        }
+    }
+
+    // M3 report: T13 export the alert list (only when --export is given)
+    if (opt.exportPath != "") {
+        if (!exportAlerts(opt.exportPath, alerts)) {
+            return 1;
+        }
+    }
 
     return 0;
 }
