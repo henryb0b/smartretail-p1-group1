@@ -25,6 +25,7 @@ SmartRetail P1 (Smart Shelf Monitor) is a C++17 group project that monitors reta
 - `price` is a non-negative integer in VND; `rating` is between 0.0 and 5.0; `stock` is a whole number from 0 to 2,147,483,647. Negative, decimal, signed (`+3`), text or empty values make the line invalid.
 - When a product id or a (store, product) pair appears twice, the first valid line is kept and the later one is skipped with a warning.
 - Sorting and searching are written by hand (selection sort, bubble sort, recursive binary search); the data is small, so O(n²) sorting is fast enough.
+- `--compare` scope (T14): `--compare <old_file.csv>` compares alerts for the same store (`opt.storeId`), skipping rows from other stores or rows whose `status` does not match `stock` with warnings to `std::cerr`. Per the project brief, it reports only newly appeared alerts (`New alerts`) and resolved alerts (`Resolved alerts`); severity changes for an item that remains in alert state in both runs (e.g., `LOW STOCK` to `OUT OF STOCK`) are not tracked as a separate category.
 
 ## What this project does NOT do
 
