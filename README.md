@@ -143,7 +143,7 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 | T13 | Hoang | Claude | Drafted `exportAlerts` and the `--export` call in `main`, pseudocode and PR |
 | T14 | Tram | Gemini | Gemini: Drafted `findAlert`, `loadOldAlerts`, `printAlertGroup`, and `compareAlerts`, flowcharts, pseudocode, test table and PR description |
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
-| T16 | Thong | Claude | Found the boundary, duplicate, invalid and unknown-product lines in `data/full` and `data/edge`; explained each test case (I worked out the Expected values with it); drafted `tests/test_cases.md` (TC01–TC10) and the PRs |
+| T16 | Thong | Claude | Found the boundary, duplicate, invalid and unknown-product lines in `data/full` and `data/edge`; explained each test case (I worked out the Expected values with it); drafted `tests/test_cases.md` (TC01–TC11), ran the tests to fill Actual and drafted the PRs |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
 
 References: P1 brief and submission guide (lecturer), class examples for sessions 2–6 (code style, selection/bubble sort, binary search), draw.io for flowcharts.
