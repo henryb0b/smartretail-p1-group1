@@ -103,7 +103,7 @@ Do not commit directly to `main`.
 
 | ID | Task | Function / file | Assignee | Reviewer | Flowchart | PR |
 |---|---|---|---|---|---|---|
-| T01 | Repo skeleton | .gitignore, PR template, README | Hoang (henryb0b) | Tram (thaotram72) | not needed | [#1](https://github.com/henryb0b/smartretail-p1-group1/pull/1) |
+| T01 | Repo skeleton | .gitignore, PR template, README | Hoang (henryb0b) | Tram (thaotram72) | not needed | [#1](https://github.com/henryb0b/smartretail-p1-group1/pull/1),[#25](https://github.com/henryb0b/smartretail-p1-group1/pull/25) (fix) |
 | T02 | main.cpp skeleton, structs, CLI args | Product, StockItem, Alert, CategoryStat, parseArgs, main | Hoang (henryb0b) | Thong (vthonq) | yes | [#2](https://github.com/henryb0b/smartretail-p1-group1/pull/2) |
 | T03 | Stock classification (core) | Core function stockLevel, statusName | Thong (vthonq) | Hoang (henryb0b) | yes | [#3](https://github.com/henryb0b/smartretail-p1-group1/pull/3), [#7](https://github.com/henryb0b/smartretail-p1-group1/pull/7) (fix) |
 | T04 | Read products.csv | splitLine, isInteger, loadProducts | Tram (thaotram72) | Thong (vthonq) | yes | [#5](https://github.com/henryb0b/smartretail-p1-group1/pull/5), [#8](https://github.com/henryb0b/smartretail-p1-group1/pull/8) (fix) |
