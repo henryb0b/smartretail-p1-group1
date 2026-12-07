@@ -117,7 +117,7 @@ Do not commit directly to `main`.
 | T13 | Export alerts | exportAlerts | Hoang (henryb0b) | Thong (vthonq) | yes | [#20](https://github.com/henryb0b/smartretail-p1-group1/pull/20) |
 | T14 | Extension --compare | compareAlerts, findAlert, loadOldAlerts, printAlertGroup | Tram (thaotram72) | Hoang (henryb0b) | yes | [#21](https://github.com/henryb0b/smartretail-p1-group1/pull/21) |
 | T15 | Architecture + README fixes after M1; `main` loads the CSV files (M2) | docs/architecture.md, README.md, main | Hoang (henryb0b) | Tram (thaotram72) | not needed | [#11](https://github.com/henryb0b/smartretail-p1-group1/pull/11) |
-| T16 | Test cases | tests/test_cases.md, tests/expected/ | Thong (vthonq) | Tram (thaotram72) | not needed | [#16](https://github.com/henryb0b/smartretail-p1-group1/pull/16), [#23](https://github.com/henryb0b/smartretail-p1-group1/pull/23) |
+| T16 | Test cases | tests/test_cases.md | Thong (vthonq) | Tram (thaotram72) | not needed | [#16](https://github.com/henryb0b/smartretail-p1-group1/pull/16), [#23](https://github.com/henryb0b/smartretail-p1-group1/pull/23) |
 | T17 | Slides | docs/slides.pdf | Tram (thaotram72) | Thong (vthonq) | not needed | |
 | T18 | Final README + tag final | README.md | Hoang (henryb0b) | Thong (vthonq) | not needed | |
 | T19 | M1 coordination: task table, PR template, folders | README.md, .github, tests/, docs/images/ | Hoang (henryb0b) | Tram (thaotram72) | not needed | 	[#4](https://github.com/henryb0b/smartretail-p1-group1/pull/4) |
