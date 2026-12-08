@@ -119,7 +119,7 @@ Do not commit directly to `main`.
 | T14 | Extension --compare | compareAlerts, findAlert, loadOldAlerts, printAlertGroup | Tram (thaotram72) | Hoang (henryb0b) | yes | [#21](https://github.com/henryb0b/smartretail-p1-group1/pull/21), [#24](https://github.com/henryb0b/smartretail-p1-group1/pull/24) (fix) |
 | T15 | Architecture + README fixes after M1; `main` loads the CSV files (M2) | docs/architecture.md, README.md, main | Hoang (henryb0b) | Tram (thaotram72) | not needed | [#11](https://github.com/henryb0b/smartretail-p1-group1/pull/11) |
 | T16 | Test cases | tests/test_cases.md | Thong (vthonq) | Tram (thaotram72) | not needed | [#16](https://github.com/henryb0b/smartretail-p1-group1/pull/16), [#23](https://github.com/henryb0b/smartretail-p1-group1/pull/23) |
-| T17 | Slides | docs/slides.pdf | Tram (thaotram72) | Thong (vthonq) | not needed | |
+| T17 | Slides | docs/slides.pdf | Tram (thaotram72) | Thong (vthonq) | not needed | [#26](https://github.com/henryb0b/smartretail-p1-group1/pull/26) |
 | T18 | Final README + tag final | README.md | Hoang (henryb0b) | Thong (vthonq) | not needed | |
 | T19 | M1 coordination: task table, PR template, folders | README.md, .github, tests/, docs/images/ | Hoang (henryb0b) | Tram (thaotram72) | not needed | 	[#4](https://github.com/henryb0b/smartretail-p1-group1/pull/4) |
 
@@ -145,6 +145,7 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 | T14 | Tram | Gemini | Drafted and updated `findAlert`, `loadOldAlerts` (with store filtering and status validation), `printAlertGroup`, and `compareAlerts`, along with flowcharts, pseudocode, test cases, and PR descriptions; reviewed, compiled with `-Wall -Wextra`, and tested manually. |
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
 | T16 | Thong | Claude | Found the boundary, duplicate, invalid and unknown-product lines in `data/full` and `data/edge`; explained each test case (I worked out the Expected values with it); drafted `tests/test_cases.md` (TC01–TC11), ran the tests to fill Actual and drafted the PRs |
+| T17 | Tram | Gemini | Checked `docs/slides.pdf` content against the submission checklist, verified flowchart symbols, test numbers, wording/typos, and drafted the PR description |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
 
 References: P1 brief and submission guide (lecturer), class examples for sessions 2–6 (code style, selection/bubble sort, binary search), draw.io for flowcharts.
