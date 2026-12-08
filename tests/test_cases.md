@@ -3,7 +3,7 @@
 - **Expected** is written from the brief (section 6 sample output, section 7 required tests) and from the data files, not from running the program.
 - **Actual** is copied from a real run of the finished program before the `final` tag, and **Pass/Fail** compares the two.
 - Build first: `g++ -std=c++17 -Wall -Wextra src/main.cpp -o bin/p1`. Run every command from the repository root.
-- Actual run: 07/12/2026, code of `main` at `044a703`, g++ 16.2.0 (MSYS2 UCRT64) on Windows 10, built with no warnings.
+- Actual run: 08/12/2026, code of `main` at `183ddbe` (after PR #24 and #25), g++ 16.2.0 (MSYS2 UCRT64) on Windows 10, built with no warnings.
 
 TC01–TC07 are the 7 test types in the submission guide (section 4.1). TC08–TC10 cover the other situations in section 7 of the brief: duplicate key (brief TC03), unknown product (brief TC06) and `--export` (brief TC08). TC11 covers the optional `--compare` extension (brief section 7).
 
