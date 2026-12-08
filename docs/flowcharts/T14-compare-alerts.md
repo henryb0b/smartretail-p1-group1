@@ -1,6 +1,6 @@
 # T14 - Extension `--compare` (`findAlert`, `loadOldAlerts`, `printAlertGroup`, `compareAlerts`)
 
-Reads a previously exported alerts CSV (`store_id,product_id,name,stock,status`), compares it against the current sorted `alerts` vector, and prints newly appeared alerts and resolved alerts. Reports an error to `std::cerr` and returns `false` if the old file cannot be opened.
+Reads a previously exported alerts CSV (`store_id,product_id,name,stock,status`) for the target store, compares it against the current sorted `alerts` vector, and prints newly appeared alerts and resolved alerts. Reports an error to `std::cerr` and returns `false` if the old file cannot be opened.
 
 ---
 
@@ -8,14 +8,15 @@ Reads a previously exported alerts CSV (`store_id,product_id,name,stock,status`)
 
 - **Inputs:**
   - `oldPath` (`const std::string&`): path to the previous `--export` CSV file (`store_id,product_id,name,stock,status`).
+  - `storeId` (`const std::string&`): target store ID currently being checked (`opt.storeId`).
   - `currentAlerts` (`const std::vector<Alert>&`): current store's sorted alert list.
   - Helper parameters:
     - `findAlert(alerts, storeId, productId)`: alert vector and key `(storeId, productId)`.
-    - `loadOldAlerts(oldPath, oldAlerts)`: file path and output vector `oldAlerts` (`std::vector<Alert>&`).
+    - `loadOldAlerts(oldPath, targetStoreId, oldAlerts)`: file path, target store ID, and output vector `oldAlerts` (`std::vector<Alert>&`).
     - `printAlertGroup(title, alerts)`: section title (`const std::string&`) and alert list (`const std::vector<Alert>&`).
 - **Outputs:**
   - `findAlert`: returns index `i` (`int`) if `(storeId, productId)` is found, otherwise `-1`.
-  - `loadOldAlerts`: fills `oldAlerts`, prints warnings with line numbers to `std::cerr` for invalid/duplicate rows, returns `true` on success or `false` if `oldPath` cannot be opened.
+  - `loadOldAlerts`: fills `oldAlerts` with valid rows for `targetStoreId`, prints warnings with line numbers to `std::cerr` for rows from other stores, invalid/mismatched-status rows, or duplicate keys, and returns `true` on success or `false` if `oldPath` cannot be opened.
   - `printAlertGroup`: prints `title (count)` and each formatted alert line including `storeId` (or `  none` when empty) to `std::cout`.
   - `compareAlerts`: prints `COMPARE ALERTS (vs <oldPath>)`, `New alerts`, and sorted `Resolved alerts` to `std::cout`; returns `true` on success or `false` if `oldPath` cannot be opened.
 
@@ -42,7 +43,7 @@ Reads a previously exported alerts CSV (`store_id,product_id,name,stock,status`)
         RETURN -1
     END FUNCTION
 
-    FUNCTION loadOldAlerts(oldPath, oldAlerts)
+    FUNCTION loadOldAlerts(oldPath, targetStoreId, oldAlerts)
         OPEN file at oldPath
         IF file is NOT opened THEN
             PRINT "Error: cannot open compare file " + oldPath TO cerr
@@ -81,6 +82,11 @@ Reads a previously exported alerts CSV (`store_id,product_id,name,stock,status`)
                 CONTINUE
             END IF
 
+            IF storeId != targetStoreId THEN
+                PRINT warning with lineNum TO cerr
+                CONTINUE
+            END IF
+
             okStock = parseStock(stockStr, stockVal)
             IF NOT okStock THEN
                 PRINT warning with lineNum TO cerr
@@ -89,6 +95,12 @@ Reads a previously exported alerts CSV (`store_id,product_id,name,stock,status`)
 
             level = stockLevel(stockVal)
             IF level == 0 THEN
+                PRINT warning with lineNum TO cerr
+                CONTINUE
+            END IF
+
+            expectedStatus = statusName(level)
+            IF statusStr != expectedStatus THEN
                 PRINT warning with lineNum TO cerr
                 CONTINUE
             END IF
@@ -133,9 +145,9 @@ Reads a previously exported alerts CSV (`store_id,product_id,name,stock,status`)
         RESET std::cout alignment to std::right
     END FUNCTION
 
-    FUNCTION compareAlerts(oldPath, currentAlerts)
+    FUNCTION compareAlerts(oldPath, storeId, currentAlerts)
         oldAlerts = empty vector
-        ok = loadOldAlerts(oldPath, oldAlerts)
+        ok = loadOldAlerts(oldPath, storeId, oldAlerts)
         IF ok == false THEN
             RETURN false
         END IF
@@ -170,23 +182,25 @@ Reads a previously exported alerts CSV (`store_id,product_id,name,stock,status`)
     END FUNCTION
 
 ---
-## Assumptions
+## Assumptions & Limitations
 
-- **Unused old `status` column:** `loadOldAlerts` only verifies that the `status` column in the old CSV is non-empty; it does **not** use the old `status` text. Instead, `level` is recomputed directly from the `stock` column via `stockLevel(stockVal)` (and rows with `level == 0`, i.e., `stock >= 6`, are skipped) so priority levels always match the current classification rules.
-- **Store ID displayed per alert:** `printAlertGroup` prints `storeId` on every alert line (`[STATUS] S001 P003 ...`) so both same-store and cross-store comparisons (such as comparing `S002` against an `S001` export) clearly identify which store each alert belongs to.
+- **Same-store filtering:** `--compare` compares two runs of the same store (`opt.storeId`). Any row in the old CSV whose `store_id` differs from the store currently being checked is skipped with a warning printed to `std::cerr` so alerts from another store are never reported as `Resolved alerts`.
+- **Status validation:** `loadOldAlerts` validates that `status` in each old CSV row matches `statusName(stockLevel(stock))`. Rows with an invalid or mismatched `status` (e.g., `BANANA` or `stock = 0` with `LOW STOCK`) are skipped with a warning to `std::cerr`.
+- **Scope — alert appearance/resolution only:** Per P1 section 7, `--compare` reports newly appeared alerts (`New alerts`) and alerts that are no longer active (`Resolved alerts`). Severity changes for a product that remains in alert state in both runs (for example, `LOW STOCK` changing to `OUT OF STOCK`) are not reported as a separate `Changed` group.
+- **Ordering:** `newAlerts` preserves the sorted priority order of `currentAlerts` without needing an extra sort call; `resolvedAlerts` is sorted via `sortAlerts` because old CSV rows are not assumed to be ordered.
 - **Execution order in `main()`:** `compareAlerts` runs **before** `exportAlerts`, so passing the same file to both `--export <file>` and `--compare <file>` compares against the previous snapshot first and then overwrites the file with the current alerts.
 
 ---
 
 ## Test Cases (`--compare`)
 
-> **Shell note:** The test commands below use POSIX syntax (`printf`, `: >`, and `/tmp/`), which run in **macOS Terminal, Linux, Git Bash, or MSYS2** (not directly in Windows PowerShell). Build first with `g++ -std=c++17 -Wall -Wextra src/main.cpp -o bin/p1`.
+> **Shell note:** The commands below use POSIX syntax (`printf`, `: >`, `/tmp/`), which run in **macOS Terminal, Linux, Git Bash, or MSYS2** (not directly in Windows PowerShell). Build first with `g++ -std=c++17 -Wall -Wextra src/main.cpp -o bin/p1`.
 
 | ID | Scenario | Input (command) | Expected | Actual | Pass/Fail |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| T14-1 | Same file for `--export` and `--compare` (old file has 2 alerts: `P003`, `P006`) | `printf "store_id,product_id,name,stock,status\nS001,P003,Nike Vomero 18,0,OUT OF STOCK\nS001,P006,Adidas Duramo SL,1,CRITICAL\n" > /tmp/t14_old.csv && bin/p1 data/full S001 --export /tmp/t14_old.csv --compare /tmp/t14_old.csv` | `New alerts (12)` (all `S001` alerts except `P003`, `P006`), `Resolved alerts (0): none`; `/tmp/t14_old.csv` then overwritten with 14 current alerts | `New alerts (12)`: `1. [OUT OF STOCK] S001 P017 ...` through `12. [LOW STOCK] S001 P040 ... stock 5`; `Resolved alerts (0): none` | Pass |
-| T14-2 | Identical alert list (compare against file just exported in T14-1) | `bin/p1 data/full S001 --compare /tmp/t14_old.csv` | `New alerts (0): none`, `Resolved alerts (0): none` | `New alerts (0): none`; `Resolved alerts (0): none` | Pass |
-| T14-3 | Cross-store compare (`S002` vs `S001` export file) | `bin/p1 data/full S002 --compare /tmp/t14_old.csv` | `New alerts (14)` (all `S002` alerts with `S002` printed), `Resolved alerts (14)` (all `S001` alerts with `S001` printed, sorted) | `New alerts (14)` (`1. [OUT OF STOCK] S002 P026 ...`); `Resolved alerts (14)` (`1. [OUT OF STOCK] S001 P003 ...`) | Pass |
-| T14-4 | Dirty old CSV (wrong column count, negative stock, `stock >= 6`, duplicate key) | `printf "store_id,product_id,name,stock,status\nbad,row\nS001,P001,Nike Pegasus 41,-2,OUT OF STOCK\nS001,P005,Asics Nimbus 26,10,AVAILABLE\nS001,P003,Nike Vomero 18,0,OUT OF STOCK\nS001,P003,Nike Vomero 18,0,OUT OF STOCK\nS001,P001,Nike Pegasus 41,2,CRITICAL\n" > /tmp/t14_dirty.csv && bin/p1 data/sample S001 --compare /tmp/t14_dirty.csv` | 4 warnings with line numbers on `stderr` (lines 2, 3, 4, 6), bad rows skipped, `New alerts (5)`, `Resolved alerts (1)` (`S001 P001`) | 4 warnings (`line 2, 3, 4, 6`) printed to `stderr`; `New alerts (5)` (`S001 P006..P004`); `Resolved alerts (1)` (`1. [CRITICAL] S001 P001 Nike Pegasus 41 stock 2`) | Pass |
-| T14-5 | Empty old CSV (0 bytes) | `: > /tmp/t14_empty.csv && bin/p1 data/sample S001 --compare /tmp/t14_empty.csv` | `New alerts (6)` (all sample alerts with `S001`), `Resolved alerts (0): none`, no crash | `New alerts (6)` (`1. [OUT OF STOCK] S001 P003 ...` .. `6. [LOW STOCK] S001 P004 ...`); `Resolved alerts (0): none` | Pass |
-| T14-6 | Missing / unreadable compare file | `bin/p1 data/sample S001 --compare /tmp/nope.csv` | Clear error printed to `stderr`, exit code `1`, no crash | `Error: cannot open compare file /tmp/nope.csv`, exit code `1` | Pass |
+| T14-1 | Same-store diff (`S001`: `P003` is new, `P001` resolved) | `printf "store_id,product_id,name,stock,status\nS001,P001,Nike Pegasus 41,0,OUT OF STOCK\nS001,P006,Adidas Duramo SL,1,CRITICAL\nS001,P002,Adidas Ultraboost 5,2,CRITICAL\nS001,P008,Nike Air Max 270,3,LOW STOCK\nS001,P007,Puma Velocity Nitro,4,LOW STOCK\nS001,P004,New Balance 1080,5,LOW STOCK\n" > /tmp/t14_s1_prev.csv && bin/p1 data/sample S001 --compare /tmp/t14_s1_prev.csv` | `New alerts (1)`: `S001 P003`; `Resolved alerts (1)`: `S001 P001` | `New alerts (1)`: `1. [OUT OF STOCK] S001 P003 Nike Vomero 18`; `Resolved alerts (1)`: `1. [OUT OF STOCK] S001 P001 Nike Pegasus 41` | Pass |
+| T14-2 | Same file for `--export` and `--compare` (`S001` old file has 2 alerts: `P003`, `P006`) | `printf "store_id,product_id,name,stock,status\nS001,P003,Nike Vomero 18,0,OUT OF STOCK\nS001,P006,Adidas Duramo SL,1,CRITICAL\n" > /tmp/t14_old.csv && bin/p1 data/full S001 --export /tmp/t14_old.csv --compare /tmp/t14_old.csv` | `New alerts (12)` (`S001 P017..P040`), `Resolved alerts (0): none`; `/tmp/t14_old.csv` overwritten with 14 current alerts | `New alerts (12)` (`S001 P017`..`P040`), `Resolved alerts (0): none`; `Exported 14 alerts to /tmp/t14_old.csv` | Pass |
+| T14-3 | Identical alert list (re-run on file just exported in T14-2) | `bin/p1 data/full S001 --compare /tmp/t14_old.csv` | `New alerts (0): none`, `Resolved alerts (0): none` | `New alerts (0): none`; `Resolved alerts (0): none` | Pass |
+| T14-4 | Wrong store in old CSV (`S002` checked against `S001` export file) | `bin/p1 data/full S002 --compare /tmp/t14_old.csv` | Warnings on `stderr` skipping `S001` rows (`store_id 'S001' does not match store 'S002'`); `New alerts (14)` (`S002`), `Resolved alerts (0): none` | 14 warnings (`compare line 2..15`) skipping `S001` rows; `New alerts (14)` (`S002 P026`..`P016`); `Resolved alerts (0): none` | Pass |
+| T14-5 | Dirty old CSV (bad column count, negative stock, `stock >= 6`, invalid status `BANANA`, mismatched status, duplicate) | `printf "store_id,product_id,name,stock,status\nbad,row\nS001,P001,Nike Pegasus 41,-2,OUT OF STOCK\nS001,P005,Asics Nimbus 26,10,AVAILABLE\nS001,P001,Nike Pegasus 41,0,BANANA\nS001,P004,New Balance 1080,5,CRITICAL\nS001,P003,Nike Vomero 18,0,OUT OF STOCK\nS001,P003,Nike Vomero 18,0,OUT OF STOCK\nS001,P001,Nike Pegasus 41,2,CRITICAL\n" > /tmp/t14_dirty.csv && bin/p1 data/sample S001 --compare /tmp/t14_dirty.csv` | 6 warnings with line numbers on `stderr` (lines 2, 3, 4, 5, 6, 8), bad rows skipped, `New alerts (5)`, `Resolved alerts (1)` (`S001 P001`) | 6 warnings (`compare line 2, 3, 4, 5, 6, 8`) on `stderr` including `BANANA` and mismatched `CRITICAL`; `New alerts (5)` (`S001 P006`..`P004`); `Resolved alerts (1)` (`S001 P001 stock 2`) | Pass |
+| T14-6 | Empty old CSV (0 bytes) and missing file | `: > /tmp/t14_empty.csv && bin/p1 data/sample S001 --compare /tmp/t14_empty.csv` and `bin/p1 data/sample S001 --compare /tmp/nope.csv` | Empty: `New alerts (6)`, `Resolved alerts (0): none`. Missing: `Error: cannot open compare file /tmp/nope.csv`, exit code `1` | Empty: `New alerts (6)` (`S001 P003`..`P004`), `Resolved alerts (0): none`. Missing: `Error: cannot open compare file /tmp/nope.csv`, `Exit code: 1` | Pass |

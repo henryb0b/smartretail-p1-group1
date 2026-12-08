@@ -1021,9 +1021,12 @@ int findAlert(const std::vector<Alert>& alerts,
 }
 
 // Reads a previous --export CSV file (store_id,product_id,name,stock,status)
-// into oldAlerts. Skips invalid or duplicate rows with warnings to std::cerr.
+// for targetStoreId into oldAlerts. Skips rows from other stores, invalid rows
+// (including mismatched status), and duplicate keys with warnings to std::cerr.
 // Returns false if the file cannot be opened.
-bool loadOldAlerts(const std::string& oldPath, std::vector<Alert>& oldAlerts) {
+bool loadOldAlerts(const std::string& oldPath,
+                   const std::string& targetStoreId,
+                   std::vector<Alert>& oldAlerts) {
     std::ifstream file(oldPath);
     if (!file) {
         std::cerr << "Error: cannot open compare file " << oldPath << '\n';
@@ -1067,6 +1070,12 @@ bool loadOldAlerts(const std::string& oldPath, std::vector<Alert>& oldAlerts) {
             continue;
         }
 
+        if (storeId != targetStoreId) {
+            std::cerr << "Warning (compare line " << lineNum << "): store_id '" << storeId
+                      << "' does not match store '" << targetStoreId << "'. Row skipped.\n";
+            continue;
+        }
+
         int stockVal = 0;
         if (!parseStock(stockStr, stockVal)) {
             std::cerr << "Warning (compare line " << lineNum << "): invalid stock '" << stockStr
@@ -1078,6 +1087,14 @@ bool loadOldAlerts(const std::string& oldPath, std::vector<Alert>& oldAlerts) {
         if (level == 0) {
             std::cerr << "Warning (compare line " << lineNum << "): stock " << stockVal
                       << " is not an alert. Row skipped.\n";
+            continue;
+        }
+
+        std::string expectedStatus = statusName(level);
+        if (statusStr != expectedStatus) {
+            std::cerr << "Warning (compare line " << lineNum << "): status '" << statusStr
+                      << "' does not match stock " << stockVal << " (expected '"
+                      << expectedStatus << "'). Row skipped.\n";
             continue;
         }
 
@@ -1131,12 +1148,14 @@ void printAlertGroup(const std::string& title, const std::vector<Alert>& alerts)
     std::cout << std::right;
 }
 
-// Compares currentAlerts against a previously exported alerts CSV at oldPath.
+// Compares currentAlerts for storeId against a previously exported alerts CSV at oldPath.
 // Prints newly appeared alerts and resolved alerts.
 // Returns false if oldPath cannot be opened.
-bool compareAlerts(const std::string& oldPath, const std::vector<Alert>& currentAlerts) {
+bool compareAlerts(const std::string& oldPath,
+                   const std::string& storeId,
+                   const std::vector<Alert>& currentAlerts) {
     std::vector<Alert> oldAlerts;
-    if (!loadOldAlerts(oldPath, oldAlerts)) {
+    if (!loadOldAlerts(oldPath, storeId, oldAlerts)) {
         return false;
     }
 
@@ -1214,9 +1233,10 @@ int main(int argc, char* argv[]) {
     // M3 report: T11 search one product (skipped when no product_id is given)
     searchProduct(products, stockList, opt.storeId, opt.productId);
 
-    // M3 report: T14 compare current alerts against a previous export CSV
+    // Extension: T14 compare current alerts against a previous export CSV
+    // Runs before exportAlerts so using the same file for --compare and --export works.
     if (!opt.comparePath.empty()) {
-        if (!compareAlerts(opt.comparePath, alerts)) {
+        if (!compareAlerts(opt.comparePath, opt.storeId, alerts)) {
             return 1;
         }
     }

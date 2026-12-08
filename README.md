@@ -25,6 +25,7 @@ SmartRetail P1 (Smart Shelf Monitor) is a C++17 group project that monitors reta
 - `price` is a non-negative integer in VND; `rating` is between 0.0 and 5.0; `stock` is a whole number from 0 to 2,147,483,647. Negative, decimal, signed (`+3`), text or empty values make the line invalid.
 - When a product id or a (store, product) pair appears twice, the first valid line is kept and the later one is skipped with a warning.
 - Sorting and searching are written by hand (selection sort, bubble sort, recursive binary search); the data is small, so O(n²) sorting is fast enough.
+- `--compare` scope (T14): `--compare <old_file.csv>` compares alerts for the same store (`opt.storeId`), skipping rows from other stores or rows whose `status` does not match `stock` with warnings to `std::cerr`. Per the project brief, it reports only newly appeared alerts (`New alerts`) and resolved alerts (`Resolved alerts`); severity changes for an item that remains in alert state in both runs (e.g., `LOW STOCK` to `OUT OF STOCK`) are not tracked as a separate category.
 
 ## What this project does NOT do
 
@@ -103,7 +104,7 @@ Do not commit directly to `main`.
 | ID | Task | Function / file | Assignee | Reviewer | Flowchart | PR |
 |---|---|---|---|---|---|---|
 | T01 | Repo skeleton | .gitignore, PR template, README | Hoang (henryb0b) | Tram (thaotram72) | not needed | [#1](https://github.com/henryb0b/smartretail-p1-group1/pull/1) |
-| T02 | main.cpp skeleton, structs, CLI args | Product, StockItem, Alert, CategoryStat, parseArgs, main | Hoang (henryb0b) | Thong (vthonq) | yes | [#2](https://github.com/henryb0b/smartretail-p1-group1/pull/2) |
+| T02 | main.cpp skeleton, structs, CLI args | Product, StockItem, Alert, CategoryStat, parseArgs, main | Hoang (henryb0b) | Thong (vthonq) | yes | [#2](https://github.com/henryb0b/smartretail-p1-group1/pull/2), [#25](https://github.com/henryb0b/smartretail-p1-group1/pull/25) (fix) |
 | T03 | Stock classification (core) | Core function stockLevel, statusName | Thong (vthonq) | Hoang (henryb0b) | yes | [#3](https://github.com/henryb0b/smartretail-p1-group1/pull/3), [#7](https://github.com/henryb0b/smartretail-p1-group1/pull/7) (fix) |
 | T04 | Read products.csv | splitLine, isInteger, loadProducts | Tram (thaotram72) | Thong (vthonq) | yes | [#5](https://github.com/henryb0b/smartretail-p1-group1/pull/5), [#8](https://github.com/henryb0b/smartretail-p1-group1/pull/8) (fix) |
 | T05 | Sort catalogue + recursive binary search | sortProducts, findProduct, binarySearch | Hoang (henryb0b) | Tram (thaotram72) | yes | [#9](https://github.com/henryb0b/smartretail-p1-group1/pull/9) |
@@ -115,7 +116,7 @@ Do not commit directly to `main`.
 | T11 | Search one product | searchProduct | Hoang (henryb0b) | Tram (thaotram72) | yes | [#18](https://github.com/henryb0b/smartretail-p1-group1/pull/18) |
 | T12 | Chain summary | sortStores, collectStores, printChain | Tram (thaotram72) | Hoang (henryb0b) | yes | [#19](https://github.com/henryb0b/smartretail-p1-group1/pull/19) |
 | T13 | Export alerts | exportAlerts | Hoang (henryb0b) | Thong (vthonq) | yes | [#20](https://github.com/henryb0b/smartretail-p1-group1/pull/20) |
-| T14 | Extension --compare | compareAlerts, findAlert, loadOldAlerts, printAlertGroup | Tram (thaotram72) | Hoang (henryb0b) | yes | [#21](https://github.com/henryb0b/smartretail-p1-group1/pull/21) |
+| T14 | Extension --compare | compareAlerts, findAlert, loadOldAlerts, printAlertGroup | Tram (thaotram72) | Hoang (henryb0b) | yes | [#21](https://github.com/henryb0b/smartretail-p1-group1/pull/21), [#24](https://github.com/henryb0b/smartretail-p1-group1/pull/24) (fix) |
 | T15 | Architecture + README fixes after M1; `main` loads the CSV files (M2) | docs/architecture.md, README.md, main | Hoang (henryb0b) | Tram (thaotram72) | not needed | [#11](https://github.com/henryb0b/smartretail-p1-group1/pull/11) |
 | T16 | Test cases | tests/test_cases.md | Thong (vthonq) | Tram (thaotram72) | not needed | [#16](https://github.com/henryb0b/smartretail-p1-group1/pull/16), [#23](https://github.com/henryb0b/smartretail-p1-group1/pull/23) |
 | T17 | Slides | docs/slides.pdf | Tram (thaotram72) | Thong (vthonq) | not needed | |
@@ -141,7 +142,7 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 | T11 | Hoang | Claude | Drafted `searchProduct` (reuses `findProduct`, `findStockItem`, `stockLevel`, `statusName`), and pseudocode |
 | T12 | Tram | Gemini | Gemini: Drafted `sortStores`, `collectStores`, and `printChain`, flowcharts, pseudocode, test table and PR description |
 | T13 | Hoang | Claude | Drafted `exportAlerts` and the `--export` call in `main`, pseudocode and PR |
-| T14 | Tram | Gemini | Gemini: Drafted `findAlert`, `loadOldAlerts`, `printAlertGroup`, and `compareAlerts`, flowcharts, pseudocode, test table and PR description |
+| T14 | Tram | Gemini | Drafted and updated `findAlert`, `loadOldAlerts` (with store filtering and status validation), `printAlertGroup`, and `compareAlerts`, along with flowcharts, pseudocode, test cases, and PR descriptions; reviewed, compiled with `-Wall -Wextra`, and tested manually. |
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
 | T16 | Thong | Claude | Found the boundary, duplicate, invalid and unknown-product lines in `data/full` and `data/edge`; explained each test case (I worked out the Expected values with it); drafted `tests/test_cases.md` (TC01–TC11), ran the tests to fill Actual and drafted the PRs |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
