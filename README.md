@@ -31,7 +31,7 @@ SmartRetail P1 (Smart Shelf Monitor) is a C++17 group project that monitors reta
 
 - Boundary from the brief: P1 only answers "what state is the shelf in". It does not compute order quantities and does not decide how much to order or when.
 - `in stock at` only lists other stores that have the product; it does not calculate or suggest transfer quantities.
-- It reads only `products.csv` and `inventory.csv`; the other CSV files in `data/` are not read.
+- Besides the old alert file given with `--compare`, it reads only `products.csv` and `inventory.csv`; the other CSV files in `data/` are not read.
 - It never changes the input files; `--export` only writes a new file.
 - It does not fix or guess bad data: invalid lines are skipped and reported, never corrected.
 - No database, GUI or network access; the program reads the files once and prints a report.
@@ -81,7 +81,15 @@ g++ -std=c++17 -Wall -Wextra src/main.cpp -o bin/p1
 ./bin/p1 <data_folder> [store_id] [product_id] [--export <file.csv>] [--compare <old_file.csv>]
 ./bin/p1 data/sample S001 P003
 ```
-Current state (M2): the program loads both CSV files, prints warnings for bad lines and `Loaded X products, Y stock rows`; the full report is added in M3.
+More examples:
+
+```bash
+./bin/p1 data/full S002                                  # another store
+./bin/p1 data/full S001 --export bin/alerts.csv          # also write the alerts to a CSV file
+./bin/p1 data/sample S001 --compare bin/alerts.csv       # compare with an old alert file of the same store
+```
+
+The program prints the store table and summary, BY CATEGORY, CHAIN SUMMARY, the sorted ALERTS with `in stock at`, the SEARCH line (when a product id is given) and COMPARE ALERTS (with `--compare`). Warnings and errors go to `cerr`. Exit code `0` = success, `1` = wrong arguments or a file that cannot be opened. All test commands are in [`tests/test_cases.md`](tests/test_cases.md); the design is in [`docs/architecture.md`](docs/architecture.md).
 
 
 ## Git Workflow
@@ -120,7 +128,7 @@ Do not commit directly to `main`.
 | T15 | Architecture + README fixes after M1; `main` loads the CSV files (M2) | docs/architecture.md, README.md, main | Hoang (henryb0b) | Tram (thaotram72) | not needed | [#11](https://github.com/henryb0b/smartretail-p1-group1/pull/11) |
 | T16 | Test cases | tests/test_cases.md | Thong (vthonq) | Tram (thaotram72) | not needed | [#16](https://github.com/henryb0b/smartretail-p1-group1/pull/16), [#23](https://github.com/henryb0b/smartretail-p1-group1/pull/23) |
 | T17 | Slides | docs/slides.pdf | Tram (thaotram72) | Thong (vthonq) | not needed | [#26](https://github.com/henryb0b/smartretail-p1-group1/pull/26) |
-| T18 | Final README + tag final | README.md | Hoang (henryb0b) | Thong (vthonq) | not needed | |
+| T18 | Final README, architecture and main flowchart + tag final | README.md, docs/architecture.md, docs/images/main-flow.drawio.png | Hoang (henryb0b) | Thong (vthonq) | not needed | [#27](https://github.com/henryb0b/smartretail-p1-group1/pull/27) |
 | T19 | M1 coordination: task table, PR template, folders | README.md, .github, tests/, docs/images/ | Hoang (henryb0b) | Tram (thaotram72) | not needed | 	[#4](https://github.com/henryb0b/smartretail-p1-group1/pull/4) |
 
 ## AI Tools Declaration
@@ -146,6 +154,7 @@ AI use is declared in each Pull Request ("AI tools / references") and summarised
 | T15 | Hoang | Claude | Drafted `docs/architecture.md`; wrote the code in `main` that calls `loadProducts`, `sortProducts`, `loadStock` |
 | T16 | Thong | Claude | Found the boundary, duplicate, invalid and unknown-product lines in `data/full` and `data/edge`; explained each test case (I worked out the Expected values with it); drafted `tests/test_cases.md` (TC01–TC11), ran the tests to fill Actual and drafted the PRs |
 | T17 | Tram | Gemini | Checked `docs/slides.pdf` content against the submission checklist, verified flowchart symbols, test numbers, wording/typos, and drafted the PR description |
+| T18 | Hoang | Claude | Updated `docs/architecture.md` (call tree, function table, I/O, algorithms) and the main flowchart from the final `main`; updated the README |
 | T19 | Hoang | Claude | Suggested the task table layout and the README sections | 
 
 References: P1 brief and submission guide (lecturer), class examples for sessions 2–6 (code style, selection/bubble sort, binary search), draw.io for flowcharts.
@@ -155,10 +164,10 @@ References: P1 brief and submission guide (lecturer), class examples for session
 | Milestone | Deadline | Requirements | Status |
 |---|---|---|---|
 | M1 – Team setup | Sat 21/11, 23:59 | Public repo, locked `main`, invitations, Google Sheet, repo skeleton + PR template, task assignment table (core function owner) | Done |
-| M2 – Struct + flowchart | Thu 03/12, 23:59 | Read CSV files into vectors of structs, skip bad lines with warnings; core function flowchart + pseudocode; draft `docs/architecture.md`; each member ≥ 1 merged code PR | In progress: T03, T04, T05, T06 merged; T15 (architecture, README, `main` loads the CSV files) in review |
-| M3 – Sample correct | Sun 06/12, 23:59 | `data/sample` matches expected output (TC01); `tests/test_cases.md` TC01–TC07 with Expected; each member ≥ 2 merged code PRs | Not started |
-| FINAL – Tag `final` | Wed 09/12, 23:59 | Tag `final` on `main`; all 4 products; Actual column filled; `docs/slides.pdf` | Not started |
+| M2 – Struct + flowchart | Thu 03/12, 23:59 | Read CSV files into vectors of structs, skip bad lines with warnings; core function flowchart + pseudocode; draft `docs/architecture.md`; each member ≥ 1 merged code PR | Done |
+| M3 – Sample correct | Sun 06/12, 23:59 | `data/sample` matches expected output (TC01); `tests/test_cases.md` TC01–TC07 with Expected; each member ≥ 2 merged code PRs | Done |
+| FINAL – Tag `final` | Wed 09/12, 23:59 | Tag `final` on `main`; all 4 products; Actual column filled; `docs/slides.pdf` | In progress: T18 (this README, architecture, tag) |
 | REPORT – Presentation & cross viva | TBA (in class) | 5–10 min presentation + demo on `data/full`; cross viva | – |
 
-- Done: T01 (#1), T02 (#2), T03 (#3, #7 fix), T19 (#4), T04 (#5, #8 fix), T05 (#9), T06 (#10), T15 (#11)
-- Next (M3): T07–T14, T16-T18
+- Done: T01 (#1), T02 (#2, #25 fix), T03 (#3, #7 fix), T19 (#4), T04 (#5, #8 fix), T05 (#9), T06 (#10), T15 (#11), T07 (#12), T08 (#14), T09 (#15), T16 (#16, #23), T10 (#17), T11 (#18), T12 (#19), T13 (#20), T14 (#21, #24 fix), T17 (#26)
+- Next (FINAL): T18 final README + tag `final`
